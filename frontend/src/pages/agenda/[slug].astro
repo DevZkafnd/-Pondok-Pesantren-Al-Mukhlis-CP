@@ -1,0 +1,58 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import PageHero from '@/components/PageHero.astro';
+import MediaImage from '@/components/MediaImage.astro';
+import ShareButtons from '@/components/ShareButtons.astro';
+import { getAgendaBySlug, getKontak } from '@/lib/content';
+import { formatDate, formatDayName } from '@/lib/utils';
+
+const event = Astro.params.slug ? getAgendaBySlug(Astro.params.slug) : null;
+if (!event) Astro.response.status = 404;
+const contact = getKontak();
+const locationQuery = event?.tempat || contact.peta_query;
+const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locationQuery)}`;
+const dateLabel = event ? `${formatDayName(event.tanggal)}, ${formatDate(event.tanggal)}` : '';
+const pageUrl = new URL(Astro.url.pathname, Astro.site || Astro.url.origin).href;
+---
+
+<BaseLayout title={event ? `${event.judul} - Agenda Al-Mukhlis` : 'Agenda tidak ditemukan'} description={event?.deskripsi || 'Agenda Pondok Pesantren Al-Mukhlis.'}>
+  <Header />
+  <main id="main-content">
+    {event ? (
+      <>
+        <PageHero title={event.judul} description={event.deskripsi} image="banner-agenda-berita.webp" eyebrow={`Agenda · ${dateLabel}`} />
+        <section class="section">
+          <div class="container event-content">
+            {event.contoh && <p class="notice"><strong>Contoh:</strong> agenda ini bersifat ilustrasi dan belum merupakan pengumuman resmi.</p>}
+            {event.foto && <MediaImage file={event.foto} className="event-cover" />}
+            <dl class="event-details">
+              <div><dt>Tanggal</dt><dd>{dateLabel}</dd></div>
+              <div><dt>Waktu</dt><dd>{event.waktu || 'Waktu akan diumumkan.'}</dd></div>
+              <div><dt>Tempat</dt><dd>{event.tempat || 'Tempat akan diumumkan.'} <a href={mapLink} target="_blank" rel="noopener noreferrer">Lihat peta</a></dd></div>
+            </dl>
+            <p>{event.deskripsi || 'Deskripsi agenda akan segera dilengkapi.'}</p>
+            <ShareButtons url={pageUrl} title={event.judul} text={dateLabel} />
+            <a class="link-arrow" href="/berita#kalender">← Kembali ke kalender agenda</a>
+          </div>
+        </section>
+      </>
+    ) : (
+      <section class="section"><div class="container soft-placeholder">Agenda tidak ditemukan. <a href="/berita#kalender">Kembali ke kalender</a></div></section>
+    )}
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .event-content { max-width: 54rem; }
+  .event-content > p { line-height: 1.8; }
+  .event-cover { margin: 0 auto 1.5rem; }
+  .notice { padding: 1rem; border-left: 4px solid var(--color-brand-gold); border-radius: var(--radius-md); background: var(--color-neutral-cream); }
+  .event-details { display: grid; gap: 0.75rem; margin: 0 0 1.5rem; padding: 1.25rem; border-radius: var(--radius-lg); background: var(--color-neutral-cream); }
+  .event-details div { display: grid; grid-template-columns: 6rem 1fr; gap: 0.75rem; }
+  .event-details dt { color: var(--color-brand-primary-dark); font-weight: 750; }
+  .event-details dd { margin: 0; }
+  .event-details a { margin-left: 0.5rem; color: var(--color-brand-primary); }
+</style>

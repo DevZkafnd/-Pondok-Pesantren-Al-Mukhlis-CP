@@ -1,0 +1,62 @@
+---
+import { getMedia } from '@/lib/media';
+
+interface Props {
+  file: string | null | undefined;
+  className?: string;
+  eager?: boolean;
+}
+
+const { file, className = '', eager = false } = Astro.props;
+const media = getMedia(file);
+const width = media.width ?? 640;
+const height = media.height ?? 480;
+const sizing = `--media-max-width:${width}px;aspect-ratio:${width}/${height};`;
+---
+
+{
+  media.url ? (
+    <img
+      class:list={['media-image', className]}
+      src={media.url}
+      alt={media.alt}
+      width={media.width ?? undefined}
+      height={media.height ?? undefined}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
+      style={sizing}
+    />
+  ) : (
+    <div
+      class:list={['media-placeholder', className]}
+      role="img"
+      aria-label={media.alt}
+      style={sizing}
+    >
+      <span>{media.alt}</span>
+    </div>
+  )
+}
+
+<style>
+  .media-image,
+  .media-placeholder {
+    display: block;
+    width: 100%;
+    max-width: min(100%, var(--media-max-width));
+    height: auto;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+  }
+
+  .media-placeholder {
+    display: grid;
+    place-items: center;
+    padding: 1.25rem;
+    color: var(--color-neutral-charcoal);
+    text-align: center;
+    background:
+      radial-gradient(ellipse at 85% 15%, rgb(201 162 39 / 0.24), transparent 42%),
+      linear-gradient(135deg, var(--color-neutral-cream), var(--color-neutral-cream-dark));
+  }
+</style>

@@ -1,0 +1,1005 @@
+{
+  "meta": {
+    "versi": "draf-1",
+    "disusun": "2026-11-25",
+    "sumber": [
+      "PROFIL_PP_AL-MUKHLIS.docx",
+      "Poster Mengenal Lebih Dekat Ponpes Al-Mukhlis",
+      "Denah fasilitas 44 titik",
+      "Poster PPDB 2027/2028"
+    ],
+    "aturan_untuk_agent": [
+      "Jangan mengarang isi. Field berisi null berarti datanya belum ada: tampilkan placeholder halus (mis. 'Keterangan akan segera dilengkapi') atau sembunyikan blok tersebut.",
+      "Entri dengan contoh=true harus diberi lencana 'Contoh' di UI dan tidak boleh dianggap konten resmi.",
+      "tanggal_relatif_hari adalah selisih hari dari waktu build (positif = mendatang, negatif = lampau). Hitung saat build.",
+      "foto berisi nama file di manifest-terpilih.csv. foto_dugaan=true berarti penempatan foto masih dugaan dan perlu dicek pesantren."
+    ],
+    "perlu_konfirmasi": [
+      "kode_pos",
+      "nomor WhatsApp resmi",
+      "jabatan pimpinan",
+      "struktur organisasi",
+      "syarat pendaftaran",
+      "masa berlaku promo 20 pendaftar pertama",
+      "peran tiap pengajar",
+      "izin foto",
+      "hubungan Mama Ardiwinata dengan KH. Ahmad Sambas (dokumen menulis kakek dan kakek buyut)",
+      "tautan Facebook, Instagram, dan TikTok"
+    ]
+  },
+  "situs": {
+    "nama": "Pondok Pesantren Al-Mukhlis",
+    "nama_pendek": "Al-Mukhlis",
+    "slogan": "Pendidikan Islami, Untuk Masa Depan Gemilang",
+    "lokasi_singkat": "Panyaungan, Nagrak, Cangkuang, Bandung",
+    "menu": [
+      {
+        "label": "Beranda",
+        "path": "/"
+      },
+      {
+        "label": "Profil Pesantren",
+        "path": "/profil"
+      },
+      {
+        "label": "Program Pendidikan",
+        "path": "/program"
+      },
+      {
+        "label": "Agenda & Berita",
+        "path": "/berita"
+      },
+      {
+        "label": "Kontak",
+        "path": "/kontak"
+      }
+    ]
+  },
+  "profil": {
+    "sambutan": "Pondok Pesantren Al-Mukhlis adalah lembaga pendidikan yang mencetak kader pemimpin umat, berwawasan ilmu agama dan ilmu pengetahuan umum, serta berjiwa mandiri dan mukhlisin.",
+    "nilai_utama": [
+      {
+        "judul": "Berilmu",
+        "keterangan": "Menuntut ilmu dengan sungguh-sungguh"
+      },
+      {
+        "judul": "Berakhlak",
+        "keterangan": "Berakhlak mulia dalam kehidupan sehari-hari"
+      },
+      {
+        "judul": "Mandiri",
+        "keterangan": "Mandiri, disiplin, dan bertanggung jawab"
+      },
+      {
+        "judul": "Bermanfaat",
+        "keterangan": "Bermanfaat bagi agama, bangsa, dan umat"
+      }
+    ],
+    "angka_ringkas": [
+      {
+        "label": "Berdiri sejak",
+        "nilai": "1964"
+      },
+      {
+        "label": "Tanah wakaf",
+        "nilai": "± 13.770 m²"
+      },
+      {
+        "label": "Lama pendidikan",
+        "nilai": "6 tahun"
+      }
+    ],
+    "identitas": [
+      {
+        "label": "Nama lembaga",
+        "nilai": "Pondok Pesantren Al-Mukhlis"
+      },
+      {
+        "label": "Alamat",
+        "nilai": "Kp. Panyaungan RT 01 RW 01, Desa Nagrak, Kecamatan Cangkuang, Kabupaten Bandung, Jawa Barat"
+      },
+      {
+        "label": "NSPP",
+        "nilai": "510032040374"
+      },
+      {
+        "label": "NSM MTs",
+        "nilai": "121232040021"
+      },
+      {
+        "label": "NSM MA",
+        "nilai": "131232040074"
+      },
+      {
+        "label": "Tahun berdiri",
+        "nilai": "1964"
+      },
+      {
+        "label": "Kepemilikan tanah",
+        "nilai": "Wakaf"
+      },
+      {
+        "label": "Luas tanah",
+        "nilai": "± 13.770 m²"
+      }
+    ],
+    "sejarah": [
+      "Perjalanan Pondok Pesantren Al-Mukhlis bermula dari seorang pejuang syiar Islam di Kampung Panyaungan bernama Mama Ardiwinata, kakek dari pendiri pesantren, KH. Ahmad Sambas.",
+      "Sang kakek buyut bercita-cita mendirikan pondok pesantren di wilayah tersebut. Cita-cita itu mulai diwujudkan oleh sang cucu, KH. Ahmad Sambas, pada tahun 1964, diawali dengan berdirinya Masjid At-Taqwa yang menjadi pusat pembelajaran dan penyebaran agama Islam.",
+      "Seiring bertambahnya santri yang mengaji dan kebutuhan akan lembaga naungan, Yayasan Al-Mukhlis Panyaungan dibentuk pada tahun 1993. Madrasah Tsanawiyah Al-Mukhlis didirikan pada tahun 1994, dan lembaga Pondok Pesantren didirikan secara formal pada tahun 1997."
+    ],
+    "sejarah_ringkas": "Berawal dari cita-cita Mama Ardiwinata dan diwujudkan KH. Ahmad Sambas lewat Masjid At-Taqwa pada 1964, kini Al-Mukhlis tumbuh sebagai yayasan, madrasah, dan pondok pesantren.",
+    "visi": "Sebagai lembaga pendidikan pencetak kader pemimpin umat yang berwawasan pengetahuan Islam dan ilmu pengetahuan umum, serta berjiwa mandiri dan mukhlisin.",
+    "misi_pengantar": "Misi utama yayasan adalah membangun sistem pembinaan umat dan menyelenggarakan sistem pendidikan pondok pesantren berbasis nilai-nilai keislaman, yang berorientasi pada pembentukan karakter akhlakul karimah dan berwawasan global, sehingga lahir generasi muslim yang mukhlisin, mandiri, dan berjiwa sosial serta bermanfaat bagi umat secara luas (khairu ummah). Secara operasional, misi ini diwujudkan melalui:",
+    "misi_poin": [
+      "Membangun dan mengembangkan sistem pendidikan pondok pesantren sebagai media pembentuk generasi unggul (khairu ummah).",
+      "Membangun sistem pengembangan sosial ekonomi keumatan yang dijalankan secara profesional.",
+      "Membangun sistem pengelolaan dan pengembangan tanah wakaf untuk kemaslahatan umat.",
+      "Berperan serta dalam pembangunan dan pengabdian umat, kemasyarakatan, dan kebangsaan NKRI."
+    ],
+    "nilai_dasar": [
+      {
+        "aspek": "Motivasi",
+        "nilai": "Tauhid, dakwah, dan jihad"
+      },
+      {
+        "aspek": "Kinerja",
+        "nilai": "Amanah dan profesional"
+      },
+      {
+        "aspek": "Perilaku",
+        "nilai": "Sesuai Al-Qur'an dan As-Sunnah"
+      },
+      {
+        "aspek": "Komunikasi",
+        "nilai": "Baik sangka, silaturahmi, tabayyun"
+      },
+      {
+        "aspek": "Budaya",
+        "nilai": "Ukhuwah, islah, solusi, sinergi"
+      },
+      {
+        "aspek": "Respon",
+        "nilai": "Disiplin dan tepat waktu"
+      },
+      {
+        "aspek": "Estetika",
+        "nilai": "Bersih, sehat, rapi, indah, dan aman"
+      },
+      {
+        "aspek": "Organisasi",
+        "nilai": "Transparan, rapi, profesional"
+      },
+      {
+        "aspek": "Pelayanan",
+        "nilai": "Terpercaya dan memuaskan"
+      },
+      {
+        "aspek": "Reputasi",
+        "nilai": "Sekolah Islam model"
+      },
+      {
+        "aspek": "Lulusan",
+        "nilai": "Muslim yang saleh, cerdas, kreatif, dan pembelajar"
+      }
+    ],
+    "pilar": [
+      {
+        "nama": "Panca Jiwa",
+        "deskripsi": "Lima nilai yang mendasari seluruh kehidupan dan dijiwai oleh seluruh warga Yayasan Al-Mukhlis Panyaungan.",
+        "poin": [
+          "Keikhlasan",
+          "Kesederhanaan",
+          "Kemandirian",
+          "Ukhuwah Islamiyah",
+          "Kebebasan"
+        ]
+      },
+      {
+        "nama": "Panca Jangka",
+        "deskripsi": "Bidang-bidang yang memberi arah dan panduan untuk mengembangkan dan memajukan lembaga.",
+        "poin": [
+          "Pendidikan dan pengajaran",
+          "Kaderisasi",
+          "Pergedungan",
+          "Penggalian dana (Chizanatullah)",
+          "Kesejahteraan"
+        ]
+      },
+      {
+        "nama": "Panca Bina",
+        "deskripsi": "Nilai pembinaan yang selalu menjadi orientasi pendidikan di lingkungan yayasan.",
+        "poin": [
+          "Bertakwa kepada Allah SWT",
+          "Berakhlak mulia",
+          "Berbadan sehat",
+          "Berpengetahuan luas",
+          "Kreatif dan terampil"
+        ]
+      },
+      {
+        "nama": "Panca Dharma",
+        "deskripsi": "Pedoman amal bakti yang harus diamalkan oleh seluruh warga yayasan.",
+        "poin": [
+          "Ibadah kepada Tuhan Yang Maha Kuasa",
+          "Ilmu yang berguna di masyarakat",
+          "Kader umat",
+          "Dakwah Islamiyah",
+          "Cinta tanah air dan berwawasan nusantara"
+        ]
+      }
+    ],
+    "motto_yayasan": [
+      "Satu dalam akidah",
+      "Berjamaah dalam ibadah dan perjuangan",
+      "Maju bersama dalam ukhuwah Islamiyah"
+    ],
+    "motto_santri": [
+      "Ma'rifatullah",
+      "Ilmu yang amaliah",
+      "Amal yang ilmiah"
+    ],
+    "foto_tentang": "keluarga-besar.webp"
+  },
+  "fasilitas": {
+    "pengantar": "Lingkungan Pondok Pesantren Al-Mukhlis berdiri di atas tanah wakaf seluas sekitar 13.770 m² dengan suasana asri.",
+    "kelompok": [
+      {
+        "slug": "ibadah",
+        "nama": "Ibadah",
+        "item": [
+          "Masjid At-Taqwa (akhwat)",
+          "Gerbang Masjid Umum"
+        ],
+        "foto": []
+      },
+      {
+        "slug": "asrama-putra",
+        "nama": "Asrama Putra",
+        "item": [
+          "Saung Malaysia",
+          "Saung Asmala Utama",
+          "Saung Asmala Utama 1",
+          "Saung Asmala Utama 2",
+          "Saung Ayah",
+          "Asrama Putra dan ruang tamu"
+        ],
+        "foto": []
+      },
+      {
+        "slug": "asrama-putri",
+        "nama": "Asrama Putri",
+        "item": [
+          "Asrama putri Daruzzahra",
+          "Asrama putri Sulam"
+        ],
+        "foto": []
+      },
+      {
+        "slug": "pendidikan",
+        "nama": "Pendidikan",
+        "item": [
+          "Ruang kelas 1 sampai 6",
+          "Aula H. Sopian",
+          "Ruang kepala sekolah MA",
+          "Ruang wakil pimpinan",
+          "Tempat pengajar",
+          "Ruang tamu",
+          "Laboratorium komputer dan Smart TV"
+        ],
+        "foto": [
+          "aula-santri.webp",
+          "ruang-kelas.webp",
+          "ruang-mengaji.webp",
+          "tik-lab-komputer.webp"
+        ]
+      },
+      {
+        "slug": "layanan",
+        "nama": "Layanan",
+        "item": [
+          "Dapur umum",
+          "Kantin",
+          "Toilet umum dan toilet asrama"
+        ],
+        "foto": []
+      },
+      {
+        "slug": "lingkungan-edukasi",
+        "nama": "Lingkungan dan Edukasi",
+        "item": [
+          "Danau Al-Mukhlis",
+          "Lapang dan bumi perkemahan",
+          "Lahan pertanian",
+          "Edukasi urban farming (putra dan putri)",
+          "Taman Sakinah",
+          "Rumah Sakinah"
+        ],
+        "foto": []
+      },
+      {
+        "slug": "keterampilan",
+        "nama": "Keterampilan",
+        "item": [
+          "Toko, gudang, dan workshop panahan",
+          "Workshop tekstil",
+          "Gedung BLK (perlu dikonfirmasi)"
+        ],
+        "foto": []
+      },
+      {
+        "slug": "lainnya",
+        "nama": "Lainnya",
+        "item": [
+          "Villa ketua yayasan",
+          "Villa Sepuh Al-Mukhlis",
+          "Lahan keluarga",
+          "Gerbang akses masuk dan keluar"
+        ],
+        "foto": []
+      }
+    ],
+    "catatan": "Nama di denah dibaca dari tangkapan layar dan perlu dicek pesantren. Dua titik signage arah masih rencana dan tidak ditampilkan. Kelompok tanpa foto tampil sebagai daftar teks."
+  },
+  "pimpinan": {
+    "nama": "H. Valhan Hamdiana Rachman, S.IP, MA",
+    "jabatan": null,
+    "pendidikan": [
+      "MTs dan MA Ponpes Daarunnajah Cipinang Jakarta",
+      "S1 UNPAD",
+      "S2 Ohio (nama universitas perlu dikonfirmasi)"
+    ],
+    "foto": null,
+    "profil_singkat": null
+  },
+  "pengajar": {
+    "foto_bersama": "pengajar.webp",
+    "daftar": [
+      {
+        "urutan": 1,
+        "nama": "Ust. Tantan Mustaniruddin, S.Pd.I",
+        "slug": "ust-tantan-mustaniruddin-s-pd-i",
+        "peran": null,
+        "foto": null,
+        "profil_singkat": null
+      },
+      {
+        "urutan": 2,
+        "nama": "Ust. Ujang Zakaria, S.Pd.I",
+        "slug": "ust-ujang-zakaria-s-pd-i",
+        "peran": null,
+        "foto": null,
+        "profil_singkat": null
+      },
+      {
+        "urutan": 3,
+        "nama": "Usth. Mas Aam Amalia Ulfa, S.Pd.I",
+        "slug": "usth-mas-aam-amalia-ulfa-s-pd-i",
+        "peran": null,
+        "foto": null,
+        "profil_singkat": null
+      },
+      {
+        "urutan": 4,
+        "nama": "Usth. Ai Ratnengsih, S.Pd.I",
+        "slug": "usth-ai-ratnengsih-s-pd-i",
+        "peran": null,
+        "foto": null,
+        "profil_singkat": null
+      },
+      {
+        "urutan": 5,
+        "nama": "Ust. Hafidhuddin",
+        "slug": "ust-hafidhuddin",
+        "peran": null,
+        "foto": null,
+        "profil_singkat": null
+      },
+      {
+        "urutan": 6,
+        "nama": "Usth. Sanda Waffa Shaffyah, S.Pd.I",
+        "slug": "usth-sanda-waffa-shaffyah-s-pd-i",
+        "peran": null,
+        "foto": null,
+        "profil_singkat": null
+      },
+      {
+        "urutan": 7,
+        "nama": "Usth. Shofa Halimatussa'diyyah",
+        "slug": "usth-shofa-halimatussadiyyah",
+        "peran": null,
+        "foto": null,
+        "profil_singkat": null
+      },
+      {
+        "urutan": 8,
+        "nama": "Ust. Abdul Latif",
+        "slug": "ust-abdul-latif",
+        "peran": null,
+        "foto": null,
+        "profil_singkat": null
+      },
+      {
+        "urutan": 9,
+        "nama": "Usth. Tuti Alawiyyah",
+        "slug": "usth-tuti-alawiyyah",
+        "peran": null,
+        "foto": null,
+        "profil_singkat": null
+      },
+      {
+        "urutan": 10,
+        "nama": "Ust. Mahmud Reza Pahlevi",
+        "slug": "ust-mahmud-reza-pahlevi",
+        "peran": null,
+        "foto": null,
+        "profil_singkat": null
+      },
+      {
+        "urutan": 11,
+        "nama": "Usth. Bilqis Hanifah Aliansyah",
+        "slug": "usth-bilqis-hanifah-aliansyah",
+        "peran": null,
+        "foto": null,
+        "profil_singkat": null
+      },
+      {
+        "urutan": 12,
+        "nama": "Ust. Mulyadi, S.Sos",
+        "slug": "ust-mulyadi-s-sos",
+        "peran": null,
+        "foto": null,
+        "profil_singkat": null
+      },
+      {
+        "urutan": 13,
+        "nama": "Usth. Sinta Bella",
+        "slug": "usth-sinta-bella",
+        "peran": null,
+        "foto": null,
+        "profil_singkat": null
+      },
+      {
+        "urutan": 14,
+        "nama": "Ust. Fakhry Abdul Razzaq",
+        "slug": "ust-fakhry-abdul-razzaq",
+        "peran": null,
+        "foto": null,
+        "profil_singkat": null
+      }
+    ],
+    "catatan": "Tampilkan nama hanya setelah ada persetujuan masing-masing."
+  },
+  "struktur_organisasi": null,
+  "program": {
+    "gambaran": "Pendidikan di Pondok Pesantren Al-Mukhlis berlangsung selama 6 tahun dalam dua tingkatan: tingkat pertama usia SMP/MTs selama 3 tahun, dilanjutkan tingkat kedua usia SMA/MA selama 3 tahun. Kurikulumnya memadukan pesantren salafiyah dan pesantren modern, dengan menjaga adat salafus shalih dan menyesuaikan perkembangan zaman.",
+    "harian": [
+      {
+        "jam": "03.45",
+        "kegiatan": "Tahajud dan Qiyamul Lail"
+      },
+      {
+        "jam": "04.30",
+        "kegiatan": "Shubuh berjamaah"
+      },
+      {
+        "jam": "05.30",
+        "kegiatan": "Mengaji bersama"
+      },
+      {
+        "jam": "06.30",
+        "kegiatan": "Kebersihan"
+      },
+      {
+        "jam": "08.00",
+        "kegiatan": "Sekolah / KBM"
+      },
+      {
+        "jam": "09.20",
+        "kegiatan": "Istirahat dan makan pagi"
+      },
+      {
+        "jam": "10.10",
+        "kegiatan": "Sekolah / KBM"
+      },
+      {
+        "jam": "12.00",
+        "kegiatan": "Dzuhur berjamaah dan istirahat"
+      },
+      {
+        "jam": "13.30",
+        "kegiatan": "Ekstrakurikuler"
+      },
+      {
+        "jam": "15.00",
+        "kegiatan": "Ashar berjamaah"
+      },
+      {
+        "jam": "15.30",
+        "kegiatan": "Olahraga dan peminatan"
+      },
+      {
+        "jam": "16.30",
+        "kegiatan": "Kebersihan dan makan sore"
+      },
+      {
+        "jam": "17.30",
+        "kegiatan": "Maghrib berjamaah"
+      },
+      {
+        "jam": "18.30",
+        "kegiatan": "Doa dan mengaji bersama"
+      },
+      {
+        "jam": "20.00",
+        "kegiatan": "Isya berjamaah"
+      },
+      {
+        "jam": "20.30",
+        "kegiatan": "Muwajahah"
+      },
+      {
+        "jam": "21.30",
+        "kegiatan": "Mufrodat dan perbaikan bahasa"
+      },
+      {
+        "jam": "22.00",
+        "kegiatan": "Pengabsenan malam dan istirahat"
+      }
+    ],
+    "harian_foto": [
+      "mengaji-putra.webp",
+      "mengaji-malam.webp"
+    ],
+    "bulanan": [
+      {
+        "nama": "Khataman Al-Qur'an",
+        "keterangan": null
+      },
+      {
+        "nama": "Pengajian kitab bulanan",
+        "keterangan": null
+      },
+      {
+        "nama": "Manaqiban",
+        "keterangan": null
+      },
+      {
+        "nama": "Evaluasi belajar",
+        "keterangan": null
+      },
+      {
+        "nama": "Bakti sosial",
+        "keterangan": null
+      }
+    ],
+    "tahunan": [
+      {
+        "nama": "Peringatan Hari Besar Islam (PHBI)",
+        "keterangan": null
+      },
+      {
+        "nama": "Haflah Akhirussanah",
+        "keterangan": null
+      },
+      {
+        "nama": "Wisuda Hafalan",
+        "keterangan": null
+      },
+      {
+        "nama": "Ziarah dan Rihlah",
+        "keterangan": null
+      },
+      {
+        "nama": "Khutbatul Arsy (pekan perkenalan)",
+        "keterangan": null
+      },
+      {
+        "nama": "Dauroh Khidmah Al-Ijtima'iyyah",
+        "keterangan": null
+      },
+      {
+        "nama": "Maulid Nabi dan Haol Muassis",
+        "keterangan": null
+      }
+    ],
+    "dokumentasi_kegiatan": [
+      "wisuda-program.webp",
+      "kuliah-umum.webp",
+      "pelantikan-santri-baru.webp",
+      "upacara-lapangan.webp",
+      "acara-malam.webp",
+      "acara-panggung.webp"
+    ],
+    "pelajaran": [
+      {
+        "kelompok": "Pelajaran Diniyah",
+        "mapel": [
+          {
+            "nama": "Al-Qur'an dan Tajwid",
+            "tujuan": null,
+            "materi": null
+          },
+          {
+            "nama": "Hadits",
+            "tujuan": null,
+            "materi": null
+          },
+          {
+            "nama": "Aqidah",
+            "tujuan": null,
+            "materi": null
+          },
+          {
+            "nama": "Fiqih",
+            "tujuan": null,
+            "materi": null
+          },
+          {
+            "nama": "Akhlak Tasawuf",
+            "tujuan": null,
+            "materi": null
+          },
+          {
+            "nama": "Nahwu",
+            "tujuan": null,
+            "materi": null
+          },
+          {
+            "nama": "Shorof",
+            "tujuan": null,
+            "materi": null
+          },
+          {
+            "nama": "Balaghah",
+            "tujuan": null,
+            "materi": null
+          },
+          {
+            "nama": "Tafsir",
+            "tujuan": null,
+            "materi": null
+          },
+          {
+            "nama": "Mushtolah Hadits",
+            "tujuan": null,
+            "materi": null
+          }
+        ]
+      },
+      {
+        "kelompok": "Pelajaran Umum",
+        "mapel": [
+          {
+            "nama": "Matematika",
+            "tujuan": null,
+            "materi": null
+          },
+          {
+            "nama": "IPA",
+            "tujuan": null,
+            "materi": null
+          },
+          {
+            "nama": "IPS",
+            "tujuan": null,
+            "materi": null
+          },
+          {
+            "nama": "Bahasa Indonesia",
+            "tujuan": null,
+            "materi": null
+          },
+          {
+            "nama": "Bahasa Inggris",
+            "tujuan": null,
+            "materi": null
+          },
+          {
+            "nama": "Sejarah",
+            "tujuan": null,
+            "materi": null
+          },
+          {
+            "nama": "Ekonomi",
+            "tujuan": null,
+            "materi": null
+          },
+          {
+            "nama": "Sosiologi",
+            "tujuan": null,
+            "materi": null
+          }
+        ]
+      },
+      {
+        "kelompok": "Bahasa",
+        "mapel": [
+          {
+            "nama": "Bahasa Arab",
+            "tujuan": null,
+            "materi": null
+          },
+          {
+            "nama": "Bahasa Inggris",
+            "tujuan": null,
+            "materi": null
+          }
+        ]
+      },
+      {
+        "kelompok": "Tahfidz",
+        "mapel": [
+          {
+            "nama": "Tahfidz Al-Qur'an",
+            "tujuan": null,
+            "materi": null
+          },
+          {
+            "nama": "Setoran dan muroja'ah",
+            "tujuan": null,
+            "materi": null
+          }
+        ]
+      }
+    ],
+    "pelajaran_foto": [
+      "ruang-kelas.webp",
+      "ujian-setoran.webp",
+      "tik-lab-komputer.webp"
+    ],
+    "ekstrakurikuler": [
+      {
+        "nama": "Pramuka",
+        "foto": [
+          "pramuka-01.webp",
+          "pramuka-02.webp"
+        ]
+      },
+      {
+        "nama": "Tahfidzul Qur'an",
+        "foto": [
+          "mengaji-putra.webp"
+        ]
+      },
+      {
+        "nama": "Kaligrafi",
+        "foto": []
+      },
+      {
+        "nama": "Pidato (Muhadhoroh)",
+        "foto": [
+          "pidato-muhadhoroh.webp"
+        ],
+        "foto_dugaan": true
+      },
+      {
+        "nama": "Olahraga",
+        "foto": [
+          "pingpong.webp"
+        ]
+      },
+      {
+        "nama": "Panahan",
+        "foto": [
+          "panahan-01.webp",
+          "panahan-02.webp"
+        ]
+      },
+      {
+        "nama": "Hadroh / Terbangan",
+        "foto": [
+          "pentas-seni.webp"
+        ],
+        "foto_dugaan": true
+      },
+      {
+        "nama": "Komputer IT",
+        "foto": [
+          "tik-lab-komputer.webp"
+        ]
+      },
+      {
+        "nama": "Menjahit",
+        "foto": []
+      },
+      {
+        "nama": "Berkuda",
+        "foto": [
+          "berkuda.webp"
+        ]
+      },
+      {
+        "nama": "Gardening",
+        "foto": []
+      },
+      {
+        "nama": "Mujawwadah",
+        "foto": []
+      },
+      {
+        "nama": "Pencak Silat (ada di dokumen, belum ada di poster; perlu dikonfirmasi)",
+        "foto": [
+          "kegiatan-lapangan.webp"
+        ],
+        "foto_dugaan": true
+      }
+    ],
+    "ekstrakurikuler_catatan": "Setiap entri punya jadwal dan keterangan yang masih null. Di jadwal harian, ekstrakurikuler berlangsung pukul 13.30 dan olahraga serta peminatan pukul 15.30.",
+    "unggulan": [
+      "Leadership (keorganisasian dan pengabdian masyarakat)",
+      "Kewirausahaan"
+    ]
+  },
+  "pengumuman": [
+    {
+      "judul": "Penerimaan Santri Baru Tahun Ajaran 2027/2028",
+      "slug": "penerimaan-santri-baru-2027-2028",
+      "ringkasan": "Pondok Pesantren Al-Mukhlis membuka penerimaan santri baru tahun ajaran 2027/2028.",
+      "isi": [
+        "Pondok Pesantren Al-Mukhlis membuka Penerimaan Santri Baru Tahun Ajaran 2027/2028.",
+        "100% gratis biaya bangunan, khusus untuk 20 pendaftar pertama.",
+        "Informasi dan pendaftaran dapat menghubungi contact person melalui WhatsApp 0853-1769-1903."
+      ],
+      "tanggal_relatif_hari": -1,
+      "sorotan": true,
+      "contoh": false,
+      "foto": "poster-ppdb.webp",
+      "lampiran": [
+        {
+          "nama": "Poster PPDB 2027/2028",
+          "file": "poster-ppdb.webp"
+        }
+      ],
+      "catatan": "tanggal terbit perlu diisi pesantren"
+    }
+  ],
+  "agenda": [
+    {
+      "judul": "Pengajian Kitab Bulanan",
+      "slug": "contoh-pengajian-kitab-bulanan",
+      "tanggal_relatif_hari": 7,
+      "waktu": null,
+      "tempat": "Pondok Pesantren Al-Mukhlis",
+      "deskripsi": "Kegiatan rutin bulanan pondok pesantren. Waktu dan rincian akan diumumkan.",
+      "contoh": true
+    },
+    {
+      "judul": "Khataman Al-Qur'an",
+      "slug": "contoh-khataman-al-quran",
+      "tanggal_relatif_hari": 14,
+      "waktu": null,
+      "tempat": "Pondok Pesantren Al-Mukhlis",
+      "deskripsi": "Kegiatan rutin bulanan pondok pesantren. Waktu dan rincian akan diumumkan.",
+      "contoh": true
+    },
+    {
+      "judul": "Evaluasi Belajar Bulanan",
+      "slug": "contoh-evaluasi-belajar-bulanan",
+      "tanggal_relatif_hari": 21,
+      "waktu": null,
+      "tempat": "Pondok Pesantren Al-Mukhlis",
+      "deskripsi": "Kegiatan rutin bulanan pondok pesantren. Waktu dan rincian akan diumumkan.",
+      "contoh": true
+    },
+    {
+      "judul": "Halal Bihalal Wali Santri dan Pengurus",
+      "slug": "halal-bihalal-wali-santri-2024",
+      "tanggal": "2024-05-12",
+      "waktu": null,
+      "tempat": "Pondok Pesantren Al-Mukhlis",
+      "deskripsi": "Silaturahmi halal bihalal antara wali santri dan pengurus Pondok Pesantren Al-Mukhlis.",
+      "foto": "poster-halal-bihalal-2024.webp",
+      "contoh": false
+    }
+  ],
+  "artikel": [
+    {
+      "judul": "Mengenal Panca Jiwa Pondok Pesantren Al-Mukhlis",
+      "slug": "contoh-mengenal-panca-jiwa",
+      "kategori": "edukasi",
+      "ringkasan": "Lima nilai yang mendasari kehidupan seluruh warga Yayasan Al-Mukhlis Panyaungan.",
+      "isi": [
+        "Seluruh kehidupan di Pondok Pesantren Al-Mukhlis didasarkan pada nilai-nilai yang dijiwai oleh seluruh warga yayasan. Lima nilai itu disebut Panca Jiwa.",
+        "Kelimanya adalah keikhlasan, kesederhanaan, kemandirian, ukhuwah Islamiyah, dan kebebasan."
+      ],
+      "tanggal_relatif_hari": -30,
+      "penulis": null,
+      "foto": "mengaji-putra.webp",
+      "contoh": true
+    },
+    {
+      "judul": "Empat Nilai Utama Santri Al-Mukhlis",
+      "slug": "contoh-empat-nilai-utama",
+      "kategori": "edukasi",
+      "ringkasan": "Berilmu, berakhlak, mandiri, dan bermanfaat.",
+      "isi": [
+        "Pondok Pesantren Al-Mukhlis menanamkan empat nilai utama kepada santri.",
+        "Berilmu berarti menuntut ilmu dengan sungguh-sungguh. Berakhlak berarti berakhlak mulia dalam kehidupan sehari-hari. Mandiri berarti mandiri, disiplin, dan bertanggung jawab. Bermanfaat berarti bermanfaat bagi agama, bangsa, dan umat."
+      ],
+      "tanggal_relatif_hari": -20,
+      "penulis": null,
+      "foto": "pramuka-01.webp",
+      "contoh": true
+    },
+    {
+      "judul": "Wisuda Program Santri dan Santriwati",
+      "slug": "contoh-wisuda-program",
+      "kategori": "berita",
+      "ringkasan": "Pondok Pesantren Al-Mukhlis menggelar wisuda program untuk santri dan santriwati.",
+      "isi": [
+        "Pondok Pesantren Al-Mukhlis menyelenggarakan wisuda program bagi santri dan santriwati.",
+        "Teks lengkap, tanggal, dan nama kegiatan akan ditulis oleh pengelola pesantren."
+      ],
+      "tanggal_relatif_hari": -10,
+      "penulis": null,
+      "foto": "wisuda-program.webp",
+      "contoh": true
+    },
+    {
+      "judul": "Kuliah Umum di Aula Pondok Pesantren",
+      "slug": "contoh-kuliah-umum",
+      "kategori": "berita",
+      "ringkasan": "Kegiatan kuliah umum di aula Pondok Pesantren Al-Mukhlis.",
+      "isi": [
+        "Pondok Pesantren Al-Mukhlis menyelenggarakan kuliah umum di aula pesantren.",
+        "Teks lengkap, tanggal, dan narasumber akan ditulis oleh pengelola pesantren."
+      ],
+      "tanggal_relatif_hari": -5,
+      "penulis": null,
+      "foto": "kuliah-umum.webp",
+      "contoh": true
+    }
+  ],
+  "santri_baru": {
+    "tahun_ajaran": "2027/2028",
+    "buka": true,
+    "judul": "Penerimaan Santri Baru Tahun Ajaran 2027/2028",
+    "sorotan": "100% gratis biaya bangunan, khusus 20 pendaftar pertama",
+    "syarat": null,
+    "jadwal": null,
+    "whatsapp": "6285317691903",
+    "whatsapp_tampil": "0853-1769-1903",
+    "pesan_wa": "Assalamu'alaikum, saya ingin menanyakan informasi pendaftaran santri baru Pondok Pesantren Al-Mukhlis tahun ajaran 2027/2028.",
+    "foto": "poster-ppdb.webp",
+    "catatan": "syarat, jadwal, dan masa berlaku promo menunggu teks resmi"
+  },
+  "kontak": {
+    "whatsapp": "6285317691903",
+    "whatsapp_tampil": "0853-1769-1903",
+    "whatsapp_alternatif": {
+      "nomor": "6283821974260",
+      "tampil": "0838-2197-4260",
+      "catatan": "muncul di banner foto dokumentasi; belum dikonfirmasi"
+    },
+    "telepon": "+62225201317",
+    "telepon_tampil": "+62 22 520 1317",
+    "pesan_wa_umum": "Assalamu'alaikum, saya ingin bertanya tentang Pondok Pesantren Al-Mukhlis.",
+    "alamat": "Kp. Panyaungan RT 01 RW 01, Desa Nagrak, Kecamatan Cangkuang, Kabupaten Bandung, Provinsi Jawa Barat",
+    "kode_pos": null,
+    "kode_pos_kandidat": [
+      "40328",
+      "40238"
+    ],
+    "peta_query": "Pondok Pesantren Al Mukhlis Panyaungan Cangkuang Bandung",
+    "latitude": null,
+    "longitude": null,
+    "sosial": [
+      {
+        "nama": "Facebook",
+        "label": "Pondok Pesantren AlMukhlis",
+        "url": null
+      },
+      {
+        "nama": "Instagram",
+        "label": "@ponpesalmukhlis_official",
+        "url": "https://www.instagram.com/ponpesalmukhlis_official"
+      },
+      {
+        "nama": "TikTok",
+        "label": "@pondokpesantrenalmukhlis",
+        "url": "https://www.tiktok.com/@pondokpesantrenalmukhlis"
+      }
+    ]
+  }
+}

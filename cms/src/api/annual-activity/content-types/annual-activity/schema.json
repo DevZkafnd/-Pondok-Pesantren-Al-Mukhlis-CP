@@ -1,0 +1,19 @@
+{
+  "kind": "collectionType",
+  "collectionName": "annual_activities",
+  "info": {
+    "singularName": "annual-activity",
+    "pluralName": "annual-activities",
+    "displayName": "Kegiatan Bulanan & Tahunan",
+    "description": "Daftar kegiatan bulanan dan tahunan pesantren"
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "name": { "type": "string", "required": true },
+    "period": { "type": "enumeration", "enum": ["bulanan", "tahunan"], "default": "bulanan", "required": true },
+    "description": { "type": "richtext" },
+    "photo": { "type": "media", "multiple": false, "allowedTypes": ["images"] },
+    "sortOrder": { "type": "integer", "default": 0 }
+  }
+}

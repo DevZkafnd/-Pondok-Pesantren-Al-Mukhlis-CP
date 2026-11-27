@@ -1,0 +1,21 @@
+{
+  "kind": "collectionType",
+  "collectionName": "teachers",
+  "info": {
+    "singularName": "teacher",
+    "pluralName": "teachers",
+    "displayName": "Pengasuh & Pengajar",
+    "description": "Pimpinan, pendidik, dan tenaga kependidikan"
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "name": { "type": "string", "required": true },
+    "role": { "type": "string", "description": "Peran atau jabatan" },
+    "isLeader": { "type": "boolean", "default": false },
+    "bio": { "type": "richtext", "description": "Keterangan singkat / riwayat pendidikan" },
+    "photo": { "type": "media", "multiple": false, "allowedTypes": ["images"] },
+    "needsConfirmation": { "type": "boolean", "default": false, "description": "Tandai bila pemetaan foto atau nama belum dikonfirmasi" },
+    "sortOrder": { "type": "integer", "default": 0 }
+  }
+}

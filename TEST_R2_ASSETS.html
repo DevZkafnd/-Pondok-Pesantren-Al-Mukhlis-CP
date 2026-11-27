@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test R2 Assets - Al-Mukhlis</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .test-item {
+            margin: 2rem 0;
+            padding: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+        }
+        .test-item h3 {
+            margin-top: 0;
+            color: #2E7D32;
+        }
+        img {
+            max-width: 200px;
+            border: 1px solid #ccc;
+            border-radius: 50%;
+        }
+        .url {
+            word-break: break-all;
+            background: #f5f5f5;
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            margin: 0.5rem 0;
+        }
+        .status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-weight: 600;
+            margin: 0.5rem 0;
+        }
+        .success { background: #4CAF50; color: white; }
+        .error { background: #f44336; color: white; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test R2 Cloudflare Assets</h1>
+    <p>Testing apakah semua asset dari R2 bisa diakses dengan benar.</p>
+
+    <!-- Logo Pesantren -->
+    <div class="test-item">
+        <h3>1. Logo Pesantren Al-Mukhlis</h3>
+        <p><strong>Path:</strong> <code>logo/logo pesantren al-mukhlis.jpeg</code></p>
+        <div class="url">https://ac89b4d2ab24492e17a0cb7ee1cdac5f.r2.cloudflarestorage.com/al-mukhlis-media-dev/logo/logo%20pesantren%20al%20mukhlis.jpeg</div>
+        <img 
+            src="https://ac89b4d2ab24492e17a0cb7ee1cdac5f.r2.cloudflarestorage.com/al-mukhlis-media-dev/logo/logo%20pesantren%20al%20mukhlis.jpeg" 
+            alt="Logo Pesantren"
+            onload="this.nextElementSibling.className='status success'; this.nextElementSibling.textContent='✓ Loaded Successfully!'"
+            onerror="this.nextElementSibling.className='status error'; this.nextElementSibling.textContent='✗ Failed to Load'"
+        />
+        <span class="status">Loading...</span>
+    </div>
+
+    <!-- Favicon -->
+    <div class="test-item">
+        <h3>2. Favicon (32x32)</h3>
+        <p><strong>Path:</strong> <code>favicon-32x32.png</code></p>
+        <div class="url">https://ac89b4d2ab24492e17a0cb7ee1cdac5f.r2.cloudflarestorage.com/al-mukhlis-media-dev/favicon-32x32.png</div>
+        <img 
+            src="https://ac89b4d2ab24492e17a0cb7ee1cdac5f.r2.cloudflarestorage.com/al-mukhlis-media-dev/favicon-32x32.png" 
+            alt="Favicon"
+            style="border-radius: 4px;"
+            onload="this.nextElementSibling.className='status success'; this.nextElementSibling.textContent='✓ Loaded'"
+            onerror="this.nextElementSibling.className='status error'; this.nextElementSibling.textContent='✗ Failed'"
+        />
+        <span class="status">Loading...</span>
+    </div>
+
+    <!-- Apple Touch Icon -->
+    <div class="test-item">
+        <h3>3. Apple Touch Icon (180x180)</h3>
+        <p><strong>Path:</strong> <code>apple-touch-icon.png</code></p>
+        <div class="url">https://ac89b4d2ab24492e17a0cb7ee1cdac5f.r2.cloudflarestorage.com/al-mukhlis-media-dev/apple-touch-icon.png</div>
+        <img 
+            src="https://ac89b4d2ab24492e17a0cb7ee1cdac5f.r2.cloudflarestorage.com/al-mukhlis-media-dev/apple-touch-icon.png" 
+            alt="Apple Touch Icon"
+            style="border-radius: 20%;"
+            onload="this.nextElementSibling.className='status success'; this.nextElementSibling.textContent='✓ Loaded'"
+            onerror="this.nextElementSibling.className='status error'; this.nextElementSibling.textContent='✗ Failed'"
+        />
+        <span class="status">Loading...</span>
+    </div>
+
+    <!-- PWA Icon 192 -->
+    <div class="test-item">
+        <h3>4. PWA Icon 192x192</h3>
+        <p><strong>Path:</strong> <code>icon-192.png</code></p>
+        <div class="url">https://ac89b4d2ab24492e17a0cb7ee1cdac5f.r2.cloudflarestorage.com/al-mukhlis-media-dev/icon-192.png</div>
+        <img 
+            src="https://ac89b4d2ab24492e17a0cb7ee1cdac5f.r2.cloudflarestorage.com/al-mukhlis-media-dev/icon-192.png" 
+            alt="PWA Icon 192"
+            onload="this.nextElementSibling.className='status success'; this.nextElementSibling.textContent='✓ Loaded'"
+            onerror="this.nextElementSibling.className='status error'; this.nextElementSibling.textContent='✗ Failed'"
+        />
+        <span class="status">Loading...</span>
+    </div>
+
+    <!-- OG Image -->
+    <div class="test-item">
+        <h3>5. OG Image (Social Media Preview)</h3>
+        <p><strong>Path:</strong> <code>og-image.png</code></p>
+        <div class="url">https://ac89b4d2ab24492e17a0cb7ee1cdac5f.r2.cloudflarestorage.com/al-mukhlis-media-dev/og-image.png</div>
+        <img 
+            src="https://ac89b4d2ab24492e17a0cb7ee1cdac5f.r2.cloudflarestorage.com/al-mukhlis-media-dev/og-image.png" 
+            alt="OG Image"
+            style="border-radius: 8px; max-width: 400px;"
+            onload="this.nextElementSibling.className='status success'; this.nextElementSibling.textContent='✓ Loaded'"
+            onerror="this.nextElementSibling.className='status error'; this.nextElementSibling.textContent='✗ Failed'"
+        />
+        <span class="status">Loading...</span>
+    </div>
+
+    <hr style="margin: 3rem 0;">
+
+    <h2>📝 Hasil Testing</h2>
+    <p><strong>✓ Loaded</strong> = File ada di R2 dan bisa diakses</p>
+    <p><strong>✗ Failed</strong> = File tidak ditemukan atau tidak bisa diakses</p>
+
+    <h3>Action Items:</h3>
+    <ol>
+        <li>Jika file <strong>✗ Failed</strong>, berarti file tersebut belum di-upload ke R2</li>
+        <li>Upload file yang missing via Strapi Media Library atau Cloudflare Dashboard</li>
+        <li>Pastikan R2 bucket <code>al-mukhlis-media-dev</code> sudah public access</li>
+    </ol>
+
+    <hr style="margin: 3rem 0;">
+
+    <h2>🔗 Quick Links</h2>
+    <ul>
+        <li><a href="http://localhost:4322" target="_blank">Frontend Dev (Astro)</a></li>
+        <li><a href="http://localhost:1337/admin" target="_blank">CMS Admin (Strapi)</a></li>
+        <li><a href="https://dash.cloudflare.com/" target="_blank">Cloudflare Dashboard</a></li>
+    </ul>
+</body>
+</html>

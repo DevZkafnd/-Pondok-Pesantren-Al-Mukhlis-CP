@@ -1,0 +1,31 @@
+{
+  "collectionName": "components_shared_gallery_photos",
+  "info": {
+    "displayName": "Foto Galeri",
+    "icon": "image",
+    "description": "Satu foto galeri beserta keterangan"
+  },
+  "options": {},
+  "attributes": {
+    "photo": {
+      "type": "media",
+      "multiple": false,
+      "required": true,
+      "allowedTypes": ["images"]
+    },
+    "caption": {
+      "type": "string"
+    },
+    "altText": {
+      "type": "string"
+    },
+    "objectKey": {
+      "type": "string",
+      "description": "Key objek di R2 (mis. fasilitas/ruang-kelas.webp) untuk pelacakan"
+    },
+    "sortOrder": {
+      "type": "integer",
+      "default": 0
+    }
+  }
+}

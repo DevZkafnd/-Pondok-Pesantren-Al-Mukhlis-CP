@@ -1,0 +1,234 @@
+---
+import MediaImage from '@/components/MediaImage.astro';
+import { getMedia } from '@/lib/media';
+
+interface Props {
+  files: string[];
+}
+
+const { files } = Astro.props;
+const photos = files.map((file) => ({ file, ...getMedia(file) }));
+const dialogId = `photo-dialog-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+{
+  photos.length > 0 ? (
+    <div class="photo-gallery" data-photo-gallery={dialogId}>
+      {photos.map((photo, index) => (
+        <button
+          class="photo-tile"
+          type="button"
+          data-photo-index={index}
+          aria-label={`Perbesar foto ${index + 1}: ${photo.alt}`}
+        >
+          <MediaImage file={photo.file} className="photo-tile-image" />
+          <span>{photo.alt}</span>
+        </button>
+      ))}
+      <dialog class="photo-dialog" id={dialogId} aria-label="Galeri foto">
+        <div class="photo-dialog-toolbar">
+          <button type="button" class="photo-dialog-button" data-photo-close>← Tutup</button>
+          <span data-photo-count></span>
+        </div>
+        <div class="photo-dialog-stage">
+          <button type="button" class="photo-dialog-arrow" data-photo-prev aria-label="Foto sebelumnya">‹</button>
+          <img data-photo-image alt="" hidden />
+          <div class="photo-dialog-placeholder" data-photo-placeholder hidden role="img"></div>
+          <button type="button" class="photo-dialog-arrow" data-photo-next aria-label="Foto berikutnya">›</button>
+        </div>
+        <p class="photo-dialog-caption" data-photo-caption></p>
+      </dialog>
+      <script type="application/json" data-photo-manifest set:html={JSON.stringify(photos)}></script>
+    </div>
+  ) : (
+    <p class="soft-placeholder">Foto akan ditambahkan setelah tersedia.</p>
+  )
+}
+
+<script>
+  function initPhotoGalleries() {
+    document.querySelectorAll<HTMLElement>('[data-photo-gallery]').forEach((gallery) => {
+      if (gallery.dataset.initialized) return;
+      gallery.dataset.initialized = 'true';
+      const dialog = gallery.querySelector('dialog');
+      const manifestElement = gallery.querySelector('[data-photo-manifest]');
+      if (!(dialog instanceof HTMLDialogElement) || !manifestElement) return;
+
+      const photos = JSON.parse(manifestElement.textContent || '[]') as {
+        url: string | null;
+        alt: string;
+        width: number | null;
+        height: number | null;
+      }[];
+      const image = dialog.querySelector<HTMLImageElement>('[data-photo-image]');
+      const placeholder = dialog.querySelector<HTMLElement>('[data-photo-placeholder]');
+      const caption = dialog.querySelector<HTMLElement>('[data-photo-caption]');
+      const counter = dialog.querySelector<HTMLElement>('[data-photo-count]');
+      let activeIndex = 0;
+      let lastTrigger: HTMLElement | null = null;
+
+      function show(index: number) {
+        activeIndex = (index + photos.length) % photos.length;
+        const photo = photos[activeIndex];
+        if (image && photo.url) {
+          image.src = photo.url;
+          image.alt = photo.alt;
+          image.width = photo.width ?? 640;
+          image.height = photo.height ?? 480;
+          image.loading = 'lazy';
+          image.decoding = 'async';
+          image.hidden = false;
+        } else if (image) {
+          image.removeAttribute('src');
+          image.alt = '';
+          image.hidden = true;
+        }
+        if (placeholder) {
+          placeholder.hidden = Boolean(photo.url);
+          placeholder.textContent = photo.alt;
+          placeholder.setAttribute('aria-label', photo.alt);
+        }
+        if (caption) caption.textContent = photo.alt;
+        if (counter) counter.textContent = `${activeIndex + 1} / ${photos.length}`;
+      }
+
+      gallery.querySelectorAll<HTMLElement>('[data-photo-index]').forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+          lastTrigger = trigger;
+          show(Number(trigger.dataset.photoIndex || 0));
+          dialog.showModal();
+        });
+      });
+
+      dialog.querySelector('[data-photo-close]')?.addEventListener('click', () => dialog.close());
+      dialog.querySelector('[data-photo-prev]')?.addEventListener('click', () => show(activeIndex - 1));
+      dialog.querySelector('[data-photo-next]')?.addEventListener('click', () => show(activeIndex + 1));
+      dialog.addEventListener('close', () => lastTrigger?.focus());
+      dialog.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && dialog.open) {
+          event.preventDefault();
+          dialog.close();
+          return;
+        }
+        if (event.key === 'ArrowLeft') show(activeIndex - 1);
+        if (event.key === 'ArrowRight') show(activeIndex + 1);
+      });
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initPhotoGalleries);
+</script>
+
+<style>
+  .photo-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 1rem;
+  }
+
+  .photo-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-neutral-cream-dark);
+    border-radius: var(--radius-lg);
+    background: var(--color-neutral-white);
+    color: var(--color-neutral-charcoal);
+    text-align: left;
+    cursor: zoom-in;
+    transition: transform var(--transition-base), box-shadow var(--transition-base);
+  }
+
+  .photo-tile:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .photo-tile-image {
+    align-self: center;
+    max-height: 15rem;
+    border-radius: 0;
+  }
+
+  .photo-tile > span {
+    padding: 0 0.8rem 0.8rem;
+    font-size: 0.85rem;
+  }
+
+  .photo-dialog {
+    width: min(96vw, 76rem);
+    max-width: none;
+    padding: 1rem;
+    border: 0;
+    border-radius: var(--radius-xl);
+    background: var(--color-neutral-charcoal);
+    color: var(--color-neutral-white);
+  }
+
+  .photo-dialog::backdrop {
+    background: rgb(10 20 10 / 0.86);
+    backdrop-filter: blur(5px);
+  }
+
+  .photo-dialog-toolbar,
+  .photo-dialog-stage {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .photo-dialog-button,
+  .photo-dialog-arrow {
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid rgb(255 255 255 / 0.36);
+    border-radius: var(--radius-full);
+    background: rgb(255 255 255 / 0.1);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .photo-dialog-stage {
+    justify-content: center;
+    margin-top: 0.75rem;
+    gap: 0.35rem;
+  }
+
+  .photo-dialog-stage img,
+  .photo-dialog-placeholder {
+    max-width: calc(100% - 6.5rem);
+    max-height: 72vh;
+    min-width: 0;
+    flex: 1 1 auto;
+    object-fit: contain;
+    border-radius: var(--radius-md);
+  }
+
+  .photo-dialog-placeholder {
+    display: grid;
+    min-height: 40vh;
+    place-items: center;
+    padding: 2rem;
+    width: calc(100% - 6.5rem);
+    background: linear-gradient(135deg, var(--color-neutral-cream), var(--color-neutral-cream-dark));
+    color: var(--color-neutral-charcoal);
+    text-align: center;
+  }
+
+  .photo-dialog-placeholder[hidden] {
+    display: none;
+  }
+
+  .photo-dialog-caption {
+    margin: 0.75rem 0 0;
+    color: var(--color-neutral-cream);
+    text-align: center;
+  }
+</style>

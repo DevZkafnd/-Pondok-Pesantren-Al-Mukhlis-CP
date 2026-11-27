@@ -1,0 +1,277 @@
+---
+interface AgendaItem {
+  judul: string;
+  slug: string;
+  tanggal: string;
+  waktu: string | null;
+  tempat: string | null;
+  contoh: boolean;
+}
+
+interface Props {
+  events: AgendaItem[];
+}
+
+const { events } = Astro.props;
+const payload = events.map((event) => ({
+  ...event,
+  title: event.judul,
+  tanggal: event.tanggal.slice(0, 10),
+}));
+const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
+const initialMonth = new Date().toISOString().slice(0, 7);
+const weekdayLabels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+---
+
+<div class="calendar" data-calendar data-initial-month={initialMonth}>
+  <div class="calendar-header">
+    <button type="button" class="calendar-nav" data-calendar-prev aria-label="Bulan sebelumnya">‹</button>
+    <h3 class="calendar-title" data-calendar-title aria-live="polite"></h3>
+    <button type="button" class="calendar-nav" data-calendar-next aria-label="Bulan berikutnya">›</button>
+  </div>
+  <div class="calendar-weekdays" aria-hidden="true">
+    {weekdayLabels.map((label) => <span class="calendar-weekday">{label}</span>)}
+  </div>
+  <div class="calendar-grid" data-calendar-grid></div>
+  <div class="calendar-detail" data-calendar-detail aria-live="polite" hidden></div>
+</div>
+<script type="application/json" data-calendar-data set:html={payloadJson}></script>
+
+<script>
+  interface CalendarEvent {
+    title: string;
+    slug: string;
+    tanggal: string;
+    waktu: string | null;
+    tempat: string | null;
+    contoh: boolean;
+  }
+
+  const monthNames = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+  ];
+
+  function initCalendar() {
+    document.querySelectorAll<HTMLElement>('[data-calendar]').forEach((calendar) => {
+      if (calendar.dataset.initialized) return;
+      calendar.dataset.initialized = 'true';
+      const dataElement = calendar.nextElementSibling;
+      if (!(dataElement instanceof HTMLScriptElement)) {
+        throw new Error('Data kalender tidak ditemukan.');
+      }
+      const events = JSON.parse(dataElement.textContent || '[]') as CalendarEvent[];
+      const titleElement = calendar.querySelector<HTMLElement>('[data-calendar-title]');
+      const gridElement = calendar.querySelector<HTMLElement>('[data-calendar-grid]');
+      const detailElement = calendar.querySelector<HTMLElement>('[data-calendar-detail]');
+      if (!titleElement || !gridElement || !detailElement) {
+        throw new Error('Elemen kalender tidak lengkap.');
+      }
+      const title = titleElement;
+      const grid = gridElement;
+      const detail = detailElement;
+
+      const byDate = new Map<string, CalendarEvent[]>();
+      for (const event of events) {
+        const bucket = byDate.get(event.tanggal) || [];
+        bucket.push(event);
+        byDate.set(event.tanggal, bucket);
+      }
+
+      const [initialYear, initialMonth] = (calendar.dataset.initialMonth || '').split('-').map(Number);
+      if (!initialYear || !initialMonth) throw new Error('Bulan awal kalender tidak valid.');
+      let year = initialYear;
+      let month = initialMonth - 1;
+      const pad = (value: number) => String(value).padStart(2, '0');
+
+      function renderDetail(dateKey: string) {
+        detail.replaceChildren();
+        const list = byDate.get(dateKey) || [];
+        detail.hidden = list.length === 0;
+        if (list.length === 0) return;
+
+        const [, monthNumber, dayNumber] = dateKey.split('-').map(Number);
+        const heading = document.createElement('h4');
+        heading.className = 'calendar-detail-title';
+        heading.textContent = `Agenda ${dayNumber} ${monthNames[monthNumber - 1]} ${year}`;
+        detail.append(heading);
+
+        const listElement = document.createElement('ul');
+        listElement.className = 'calendar-detail-list';
+        for (const event of list) {
+          const item = document.createElement('li');
+          item.className = 'calendar-detail-item';
+
+          const info = document.createElement('div');
+          info.className = 'calendar-detail-info';
+          const title = document.createElement('strong');
+          title.textContent = event.title;
+          info.append(title);
+          if (event.contoh) {
+            const badge = document.createElement('span');
+            badge.className = 'badge badge-outline';
+            badge.textContent = 'Contoh';
+            info.append(badge);
+          }
+          const metadata = [event.waktu, event.tempat].filter(Boolean).join(' · ');
+          if (metadata) {
+            const meta = document.createElement('span');
+            meta.className = 'calendar-detail-meta';
+            meta.textContent = metadata;
+            info.append(meta);
+          }
+
+          const actions = document.createElement('div');
+          actions.className = 'calendar-detail-actions';
+          const detailLink = document.createElement('a');
+          detailLink.className = 'btn btn-outline btn-sm';
+          detailLink.href = `/agenda/${encodeURIComponent(event.slug)}`;
+          detailLink.textContent = 'Detail';
+          actions.append(detailLink);
+          const shareLink = document.createElement('a');
+          shareLink.className = 'btn btn-wa btn-sm';
+          shareLink.href = `https://wa.me/?text=${encodeURIComponent(`${event.title} ${window.location.origin}/agenda/${event.slug}`)}`;
+          shareLink.target = '_blank';
+          shareLink.rel = 'noopener noreferrer';
+          shareLink.textContent = 'Bagikan WA';
+          actions.append(shareLink);
+
+          item.append(info, actions);
+          listElement.append(item);
+        }
+        detail.append(listElement);
+      }
+
+      function render() {
+        title.textContent = `${monthNames[month]} ${year}`;
+        grid.replaceChildren();
+        const firstDay = new Date(year, month, 1);
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const leading = (firstDay.getDay() + 6) % 7;
+
+        for (let index = 0; index < leading; index += 1) {
+          const empty = document.createElement('span');
+          empty.className = 'calendar-day calendar-day-empty';
+          empty.setAttribute('aria-hidden', 'true');
+          grid.append(empty);
+        }
+
+        const today = new Date();
+        for (let day = 1; day <= daysInMonth; day += 1) {
+          const dateKey = `${year}-${pad(month + 1)}-${pad(day)}`;
+          const dayEvents = byDate.get(dateKey) || [];
+          const isToday = today.getFullYear() === year && today.getMonth() === month && today.getDate() === day;
+          const cell = document.createElement(dayEvents.length ? 'button' : 'span');
+          cell.className = 'calendar-day';
+          cell.textContent = String(day);
+          if (isToday) cell.classList.add('calendar-day-today');
+          if (dayEvents.length) {
+            cell.setAttribute('type', 'button');
+            cell.classList.add('calendar-day-has-event');
+            cell.setAttribute('aria-label', `${day} ${monthNames[month]} ${year}, ${dayEvents.length} agenda`);
+            const count = document.createElement('span');
+            count.className = 'calendar-day-dot';
+            count.textContent = String(dayEvents.length);
+            cell.append(count);
+            cell.addEventListener('click', () => renderDetail(dateKey));
+          }
+          grid.append(cell);
+        }
+      }
+
+      calendar.querySelector('[data-calendar-prev]')?.addEventListener('click', () => {
+        month -= 1;
+        if (month < 0) {
+          month = 11;
+          year -= 1;
+        }
+        detail.hidden = true;
+        render();
+      });
+      calendar.querySelector('[data-calendar-next]')?.addEventListener('click', () => {
+        month += 1;
+        if (month > 11) {
+          month = 0;
+          year += 1;
+        }
+        detail.hidden = true;
+        render();
+      });
+      render();
+    });
+  }
+
+  document.addEventListener('astro:page-load', initCalendar);
+</script>
+
+<style>
+  .calendar {
+    padding: 1.25rem;
+    border: 1px solid var(--color-neutral-cream-dark);
+    border-radius: var(--radius-xl);
+    background: var(--color-neutral-white);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .calendar-header,
+  .calendar-weekdays,
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .calendar-header {
+    grid-template-columns: 2.75rem 1fr 2.75rem;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .calendar-title {
+    margin: 0;
+    color: var(--color-brand-primary-dark);
+    font-size: 1.15rem;
+    text-align: center;
+  }
+
+  .calendar-nav,
+  .calendar-day {
+    display: grid;
+    min-width: 0;
+    min-height: 44px;
+    place-items: center;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+
+  .calendar-nav {
+    border: 1px solid var(--color-neutral-cream-dark);
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  .calendar-nav:hover { background: var(--color-neutral-cream); }
+  .calendar-weekday { padding: 0.4rem 0; color: var(--color-neutral-gray-700); font-size: 0.75rem; font-weight: 700; text-align: center; }
+  .calendar-day { position: relative; }
+  button.calendar-day { cursor: pointer; }
+  button.calendar-day:hover { background: var(--color-neutral-cream); }
+  .calendar-day-empty { visibility: hidden; }
+  .calendar-day-today { outline: 2px solid var(--color-brand-gold); outline-offset: -2px; font-weight: 800; }
+  .calendar-day-has-event { background: rgb(46 125 50 / 0.08); color: var(--color-brand-primary-dark); font-weight: 700; }
+  .calendar-day-dot { position: absolute; right: 0.25rem; bottom: 0.05rem; color: var(--color-brand-secondary); font-size: 0.62rem; }
+  .calendar-detail { margin-top: 1.25rem; padding: 1rem; border-radius: var(--radius-lg); background: var(--color-neutral-cream); }
+  .calendar-detail-title { margin: 0 0 0.75rem; color: var(--color-brand-primary-dark); }
+  .calendar-detail-list { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+  .calendar-detail-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; }
+  .calendar-detail-info { display: grid; gap: 0.35rem; }
+  .calendar-detail-meta { color: var(--color-neutral-gray-700); font-size: 0.86rem; }
+  .calendar-detail-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+  @media (max-width: 380px) {
+    .calendar { padding: 0.75rem; }
+    .calendar-header, .calendar-weekdays, .calendar-grid { gap: 0.15rem; }
+  }
+</style>

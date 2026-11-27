@@ -1,0 +1,47 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import ContentCard from '@/components/ContentCard.astro';
+import PageHero from '@/components/PageHero.astro';
+import PhotoGallery from '@/components/PhotoGallery.astro';
+import { getProgram, getSitus, slugify } from '@/lib/content';
+
+const site = getSitus();
+const program = getProgram();
+---
+
+<BaseLayout title={`Mata Pelajaran - ${site.nama}`} description="Kelompok mata pelajaran di Pondok Pesantren Al-Mukhlis.">
+  <Header />
+  <main id="main-content">
+    <PageHero title="Mata Pelajaran" description="Pendidikan pesantren memadukan ilmu diniyah, umum, bahasa, dan tahfidz." image="banner-program.webp" />
+    <section class="section">
+      <div class="container">
+        {program.pelajaran.map((group) => (
+          <section class="subject-group">
+            <div class="section-header">
+              <p class="eyebrow">Kelompok Pelajaran</p>
+              <h2 class="section-title">{group.kelompok}</h2>
+            </div>
+            <div class="content-grid-cards">
+              {group.mapel.map((subject) => (
+                <ContentCard
+                  href={`/program/pelajaran/${slugify(`${group.kelompok}-${subject.nama}`)}`}
+                  title={subject.nama}
+                  description={subject.tujuan || 'Tujuan dan materi pelajaran akan segera dilengkapi.'}
+                />
+              ))}
+            </div>
+          </section>
+        ))}
+        <div class="mt-block"><PhotoGallery files={program.pelajaran_foto} /></div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .eyebrow { margin: 0 0 0.65rem; color: var(--color-brand-secondary); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
+  .subject-group + .subject-group { margin-top: 3rem; }
+</style>

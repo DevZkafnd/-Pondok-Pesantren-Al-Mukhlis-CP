@@ -2,87 +2,134 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import Calendar from '@/components/Calendar.astro';
+import ContentCard from '@/components/ContentCard.astro';
+import PageHero from '@/components/PageHero.astro';
+import PhotoGallery from '@/components/PhotoGallery.astro';
+import { getAgenda, getArtikel, getFasilitas, getPengumuman, getProgram, getSitus } from '@/lib/content';
+import { formatDate, todayIso } from '@/lib/utils';
+
+const site = getSitus();
+const announcements = getPengumuman().sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+const events = getAgenda();
+const upcoming = events.filter((event) => event.tanggal >= todayIso()).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+const articles = getArtikel().sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+const program = getProgram();
+const facilities = getFasilitas();
+const galleryPhotos = [...new Set([
+  ...facilities.kelompok.flatMap((group) => group.foto),
+  ...program.harian_foto,
+  ...program.dokumentasi_kegiatan,
+  ...program.pelajaran_foto,
+  ...program.ekstrakurikuler.flatMap((item) => item.foto),
+])];
 ---
 
-<BaseLayout
-  title="Agenda & Berita - Pondok Pesantren Al-Mukhlis"
-  description="Berita terkini dan agenda kegiatan Pondok Pesantren Al-Mukhlis."
->
+<BaseLayout title={`Agenda & Berita - ${site.nama}`} description="Pengumuman, agenda, artikel, dan galeri foto dari sumber konten lokal Pondok Pesantren Al-Mukhlis.">
   <Header />
-  
   <main id="main-content">
-    <section class="page-header">
+    <PageHero title="Agenda & Berita" description="Pengumuman, agenda kegiatan, artikel, dan dokumentasi pesantren." image="banner-agenda-berita.webp" />
+
+    <section class="section" id="pengumuman">
       <div class="container">
-        <h1 class="page-title">Agenda & Berita</h1>
-        <p class="page-subtitle">
-          Informasi terkini dan kegiatan pesantren
-        </p>
+        <div class="section-header">
+          <p class="eyebrow">Informasi</p>
+          <h2 class="section-title">Pengumuman</h2>
+        </div>
+        {announcements.length ? (
+          <div class="content-grid-cards">
+            {announcements.map((item) => (
+              <ContentCard
+                href={`/pengumuman/${item.slug}`}
+                title={item.judul}
+                description={item.ringkasan}
+                image={item.foto}
+                meta={formatDate(item.tanggal)}
+                example={item.contoh}
+                badge={item.sorotan ? 'Sorotan' : undefined}
+              />
+            ))}
+          </div>
+        ) : <p class="soft-placeholder">Belum ada pengumuman yang tersedia.</p>}
       </div>
     </section>
 
-    <section class="section">
+    <section class="section section-cream" id="kalender">
       <div class="container">
-        <div class="content-box">
-          <p class="notice">
-            <strong>Catatan:</strong> Ini adalah halaman placeholder. Pengumuman, agenda kegiatan, 
-            berita, dan galeri foto akan dikelola oleh pengelola pesantren melalui CMS Strapi.
-          </p>
-          
-          <h2>Pengumuman Terkini</h2>
-          <p>(Konten akan diisi melalui CMS)</p>
-          
-          <h2>Agenda Kegiatan</h2>
-          <p>(Konten akan diisi melalui CMS)</p>
-          
-          <h2>Berita & Artikel</h2>
-          <p>(Konten akan diisi melalui CMS)</p>
-          
-          <h2>Galeri Foto</h2>
-          <p>(Konten akan diisi melalui CMS)</p>
+        <div class="section-header">
+          <p class="eyebrow">Jadwal Pesantren</p>
+          <h2 class="section-title">Kalender agenda</h2>
+          <p class="section-subtitle">Agenda berlabel “Contoh” merupakan jadwal ilustrasi, bukan pengumuman resmi.</p>
+        </div>
+        <div class="agenda-layout">
+          <Calendar events={events} />
+          <aside class="agenda-aside">
+            <h3>Agenda mendatang</h3>
+            {upcoming.length ? (
+              <ul class="agenda-list">
+                {upcoming.map((event) => (
+                  <li>
+                    <span class="agenda-date">{formatDate(event.tanggal)}</span>
+                    <a href={`/agenda/${event.slug}`}>{event.judul}</a>
+                    {event.contoh && <span class="badge badge-outline">Contoh</span>}
+                    {event.waktu && <span class="agenda-meta">{event.waktu}</span>}
+                  </li>
+                ))}
+              </ul>
+            ) : <p class="soft-placeholder">Belum ada agenda mendatang.</p>}
+          </aside>
         </div>
       </div>
     </section>
-  </main>
 
+    <section class="section" id="artikel">
+      <div class="container">
+        <div class="section-header">
+          <p class="eyebrow">Kabar &amp; Wawasan</p>
+          <h2 class="section-title">Artikel</h2>
+        </div>
+        {articles.length ? (
+          <div class="content-grid-cards">
+            {articles.map((article) => (
+              <ContentCard
+                href={`/berita/${article.slug}`}
+                title={article.judul}
+                description={article.ringkasan}
+                image={article.foto}
+                meta={`${formatDate(article.tanggal)} · ${article.kategori}`}
+                example={article.contoh}
+              />
+            ))}
+          </div>
+        ) : <p class="soft-placeholder">Belum ada artikel.</p>}
+      </div>
+    </section>
+
+    <section class="section section-cream" id="galeri">
+      <div class="container">
+        <div class="section-header">
+          <p class="eyebrow">Dokumentasi</p>
+          <h2 class="section-title">Galeri foto pesantren</h2>
+          <p class="section-subtitle">Pilih foto untuk memperbesar; gunakan tombol panah atau keyboard untuk berpindah.</p>
+        </div>
+        <PhotoGallery files={galleryPhotos} />
+      </div>
+    </section>
+  </main>
   <Footer />
 </BaseLayout>
 
 <style>
-  .page-header {
-    background: linear-gradient(135deg, var(--color-brand-primary) 0%, var(--color-brand-primary-dark) 100%);
-    color: var(--color-neutral-white);
-    padding: 3rem 0;
-    text-align: center;
-  }
-
-  .page-title {
-    font-size: clamp(2rem, 5vw, 2.5rem);
-    font-weight: 700;
-    margin: 0 0 0.75rem 0;
-  }
-
-  .page-subtitle {
-    font-size: 1.125rem;
-    margin: 0;
-    opacity: 0.95;
-  }
-
-  .content-box {
-    max-width: 800px;
-    margin: 0 auto;
-  }
-
-  .content-box h2 {
-    color: var(--color-brand-primary);
-    margin-top: 2rem;
-    margin-bottom: 1rem;
-  }
-
-  .notice {
-    background-color: var(--color-neutral-cream);
-    padding: 1rem 1.25rem;
-    border-radius: var(--radius-md);
-    border-left: 4px solid var(--color-brand-gold);
-    margin-bottom: 2rem;
-  }
+  .eyebrow { margin: 0 0 0.65rem; color: var(--color-brand-secondary); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
+  .agenda-layout { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+  @media (min-width: 960px) { .agenda-layout { grid-template-columns: minmax(0, 1.2fr) minmax(18rem, 0.8fr); gap: 2rem; } }
+  .agenda-aside { padding: 1.25rem; border: 1px solid var(--color-neutral-cream-dark); border-radius: var(--radius-xl); background: white; }
+  .agenda-aside h3 { margin: 0 0 1rem; color: var(--color-brand-primary-dark); }
+  .agenda-list { display: grid; gap: 0.8rem; margin: 0; padding: 0; list-style: none; }
+  .agenda-list li { display: grid; justify-items: start; gap: 0.35rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--color-neutral-cream-dark); }
+  .agenda-list li:last-child { padding-bottom: 0; border: 0; }
+  .agenda-date { color: var(--color-brand-secondary-dark); font-size: 0.8rem; font-weight: 750; }
+  .agenda-list a { color: var(--color-brand-primary-dark); font-weight: 700; text-decoration: none; }
+  .agenda-list a:hover { text-decoration: underline; }
+  .agenda-meta { color: var(--color-neutral-gray-700); font-size: 0.85rem; }
 </style>

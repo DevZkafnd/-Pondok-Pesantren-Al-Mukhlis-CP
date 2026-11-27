@@ -2,87 +2,56 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import ContentCard from '@/components/ContentCard.astro';
+import PageHero from '@/components/PageHero.astro';
+import { getProgram, getSitus } from '@/lib/content';
+
+const site = getSitus();
+const program = getProgram();
+const links = [
+  { title: 'Jadwal Harian', href: '/program/kegiatan', description: 'Rangkaian kegiatan santri dari dini hari hingga malam.', image: program.harian_foto[0] },
+  { title: 'Mata Pelajaran', href: '/program/pelajaran', description: 'Kelompok pelajaran diniyah, umum, bahasa, dan tahfidz.', image: program.pelajaran_foto[0] },
+  { title: 'Ekstrakurikuler', href: '/program/ekstrakurikuler', description: 'Pilihan kegiatan minat dan keterampilan santri.', image: program.ekstrakurikuler.find((item) => item.nama === 'Panahan')?.foto[0] },
+  { title: 'Kegiatan Pesantren', href: '/program/kegiatan#bulanan-tahunan', description: 'Rangkaian kegiatan rutin bulanan dan tahunan.', image: program.dokumentasi_kegiatan[0] },
+];
 ---
 
-<BaseLayout
-  title="Program Pendidikan - Pondok Pesantren Al-Mukhlis"
-  description="Program pendidikan yang diselenggarakan di Pondok Pesantren Al-Mukhlis."
->
+<BaseLayout title={`Program Pendidikan - ${site.nama}`} description={program.gambaran}>
   <Header />
-  
   <main id="main-content">
-    <section class="page-header">
-      <div class="container">
-        <h1 class="page-title">Program Pendidikan</h1>
-        <p class="page-subtitle">
-          Berbagai program pendidikan yang kami tawarkan
-        </p>
-      </div>
-    </section>
-
+    <PageHero title="Program Pendidikan" description={program.gambaran} image="banner-program.webp" />
     <section class="section">
       <div class="container">
-        <div class="content-box">
-          <p class="notice">
-            <strong>Catatan:</strong> Ini adalah halaman placeholder. Detail program pendidikan, 
-            kurikulum, jadwal, dan persyaratan pendaftaran akan diisi oleh pengelola melalui CMS Strapi.
-          </p>
-          
-          <h2>Tahfidz Al-Qur'an</h2>
-          <p>(Konten akan diisi melalui CMS)</p>
-          
-          <h2>Madrasah Diniyah</h2>
-          <p>(Konten akan diisi melalui CMS)</p>
-          
-          <h2>Pendidikan Formal</h2>
-          <p>(Konten akan diisi melalui CMS)</p>
-          
-          <h2>Program Ekstrakurikuler</h2>
-          <p>(Konten akan diisi melalui CMS)</p>
+        <div class="section-header">
+          <p class="eyebrow">Pendidikan Terpadu</p>
+          <h2 class="section-title">Belajar dalam keseharian</h2>
+          <p class="section-subtitle">{program.gambaran}</p>
+        </div>
+        <div class="content-grid-cards">
+          {links.map((item) => (
+            <ContentCard href={item.href} title={item.title} description={item.description} image={item.image} />
+          ))}
         </div>
       </div>
     </section>
+    <section class="section section-cream">
+      <div class="container">
+        <div class="section-header">
+          <p class="eyebrow">Program Pengembangan</p>
+          <h2 class="section-title">Bekal untuk terus bertumbuh</h2>
+        </div>
+        <div class="program-points">
+          {program.unggulan.map((item) => <span class="program-chip">{item}</span>)}
+        </div>
+        <a class="btn btn-primary" href="/program/ekstrakurikuler">Lihat semua ekstrakurikuler</a>
+      </div>
+    </section>
   </main>
-
   <Footer />
 </BaseLayout>
 
 <style>
-  .page-header {
-    background: linear-gradient(135deg, var(--color-brand-primary) 0%, var(--color-brand-primary-dark) 100%);
-    color: var(--color-neutral-white);
-    padding: 3rem 0;
-    text-align: center;
-  }
-
-  .page-title {
-    font-size: clamp(2rem, 5vw, 2.5rem);
-    font-weight: 700;
-    margin: 0 0 0.75rem 0;
-  }
-
-  .page-subtitle {
-    font-size: 1.125rem;
-    margin: 0;
-    opacity: 0.95;
-  }
-
-  .content-box {
-    max-width: 800px;
-    margin: 0 auto;
-  }
-
-  .content-box h2 {
-    color: var(--color-brand-primary);
-    margin-top: 2rem;
-    margin-bottom: 1rem;
-  }
-
-  .notice {
-    background-color: var(--color-neutral-cream);
-    padding: 1rem 1.25rem;
-    border-radius: var(--radius-md);
-    border-left: 4px solid var(--color-brand-gold);
-    margin-bottom: 2rem;
-  }
+  .eyebrow { margin: 0 0 0.65rem; color: var(--color-brand-secondary); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
+  .program-points { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-bottom: 1.5rem; }
+  .program-chip { padding: 0.7rem 1rem; border: 1px solid var(--color-neutral-cream-dark); border-radius: var(--radius-full); background: white; color: var(--color-brand-primary-dark); font-weight: 700; }
 </style>

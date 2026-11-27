@@ -1,0 +1,75 @@
+{
+  "kind": "singleType",
+  "collectionName": "pesantren_profiles",
+  "info": {
+    "singularName": "pesantren-profile",
+    "pluralName": "pesantren-profiles",
+    "displayName": "Profil Lembaga",
+    "description": "Identitas, sejarah, visi, dan nilai — konten halaman Tentang Pesantren"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "slogan": {
+      "type": "string"
+    },
+    "greeting": {
+      "type": "text"
+    },
+    "address": {
+      "type": "text"
+    },
+    "postalCode": {
+      "type": "string"
+    },
+    "nspp": {
+      "type": "string"
+    },
+    "nsmMts": {
+      "type": "string"
+    },
+    "nsmMa": {
+      "type": "string"
+    },
+    "foundedYear": {
+      "type": "string"
+    },
+    "landStatus": {
+      "type": "string"
+    },
+    "landArea": {
+      "type": "string"
+    },
+    "history": {
+      "type": "richtext"
+    },
+    "vision": {
+      "type": "richtext"
+    },
+    "values": {
+      "type": "richtext",
+      "description": "Nilai dasar, empat nilai utama, pilar nilai, dan motto"
+    },
+    "heroImage": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"]
+    },
+    "logo": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"]
+    },
+    "seo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.seo"
+    }
+  }
+}

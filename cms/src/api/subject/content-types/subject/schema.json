@@ -1,0 +1,19 @@
+{
+  "kind": "collectionType",
+  "collectionName": "subjects",
+  "info": {
+    "singularName": "subject",
+    "pluralName": "subjects",
+    "displayName": "Mata Pelajaran",
+    "description": "Macam-macam pelajaran beserta tujuan dan materi"
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "name": { "type": "string", "required": true },
+    "group": { "type": "enumeration", "enum": ["diniyah", "umum", "bahasa", "tahfidz"], "default": "diniyah", "required": true },
+    "goal": { "type": "text", "description": "Tujuan pembelajaran" },
+    "material": { "type": "richtext", "description": "Materi pembelajaran" },
+    "sortOrder": { "type": "integer", "default": 0 }
+  }
+}

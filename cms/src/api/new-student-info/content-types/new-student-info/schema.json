@@ -1,0 +1,24 @@
+{
+  "kind": "singleType",
+  "collectionName": "new_student_infos",
+  "info": {
+    "singularName": "new-student-info",
+    "pluralName": "new-student-infos",
+    "displayName": "Info Santri Baru",
+    "description": "Informasi penerimaan santri baru (PPDB)"
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "academicYear": { "type": "string", "required": true, "description": "Contoh: 2027/2028" },
+    "isOpen": { "type": "boolean", "default": false },
+    "promo": { "type": "text" },
+    "description": { "type": "richtext" },
+    "requirements": { "type": "component", "repeatable": true, "component": "shared.list-item" },
+    "howToRegister": { "type": "richtext" },
+    "committeeName": { "type": "string" },
+    "committeeWhatsapp": { "type": "string" },
+    "poster": { "type": "media", "multiple": false, "allowedTypes": ["images"] },
+    "seo": { "type": "component", "repeatable": false, "component": "shared.seo" }
+  }
+}

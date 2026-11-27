@@ -1,0 +1,123 @@
+---
+import MediaImage from '@/components/MediaImage.astro';
+
+interface Props {
+  title: string;
+  description?: string | null;
+  image: string;
+  eyebrow?: string;
+}
+
+const { title, description, image, eyebrow = 'Pondok Pesantren Al-Mukhlis' } = Astro.props;
+---
+
+<section class="page-hero">
+  <MediaImage file={image} className="page-hero-image" eager />
+  <div class="page-hero-shade" aria-hidden="true"></div>
+  <div class="page-hero-content container">
+    <p class="page-hero-eyebrow">{eyebrow}</p>
+    <h1>{title}</h1>
+    {description && <p class="page-hero-description">{description}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    position: relative;
+    display: grid;
+    min-height: clamp(18rem, 34vw, 27rem);
+    place-items: center;
+    overflow: hidden;
+    background: linear-gradient(120deg, var(--color-brand-primary-dark), var(--color-brand-primary));
+    color: var(--color-neutral-white);
+    isolation: isolate;
+    box-shadow: inset 0 -18px 32px rgb(0 0 0 / 0.18);
+  }
+
+  .page-hero-shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .page-hero :global(.page-hero-image) {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    transform: none;
+    border-radius: 0;
+    object-fit: cover;
+    object-position: center;
+    opacity: 0.62;
+  }
+
+  .page-hero::after {
+    position: absolute;
+    inset: 0.75rem;
+    z-index: 0;
+    border: 1px solid rgb(255 255 255 / 0.24);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 0 0 1px rgb(201 162 39 / 0.14), inset 0 1px 14px rgb(255 255 255 / 0.04);
+    content: '';
+    pointer-events: none;
+  }
+
+  .page-hero-shade {
+    background: linear-gradient(90deg, rgb(20 62 25 / 0.92), rgb(20 62 25 / 0.62) 56%, rgb(20 62 25 / 0.18));
+  }
+
+  .page-hero-content {
+    position: relative;
+    z-index: 1;
+    padding-top: clamp(2.5rem, 8vw, 5rem);
+    padding-bottom: clamp(2.5rem, 8vw, 5rem);
+    animation: hero-rise 650ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  }
+
+  .page-hero-eyebrow {
+    margin: 0 0 0.65rem;
+    color: var(--color-brand-lime);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .page-hero h1 {
+    max-width: 18ch;
+    margin: 0;
+    font-size: clamp(2rem, 6vw, 4.25rem);
+    line-height: 1.07;
+    text-wrap: balance;
+  }
+
+  .page-hero-description {
+    max-width: 62ch;
+    margin: 1rem 0 0;
+    color: rgb(255 255 255 / 0.94);
+    font-size: clamp(1rem, 2.2vw, 1.18rem);
+    line-height: 1.7;
+  }
+
+  @keyframes hero-rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page-hero-content {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .page-hero::after {
+      inset: 0.5rem;
+      border-radius: var(--radius-lg);
+    }
+  }
+</style>

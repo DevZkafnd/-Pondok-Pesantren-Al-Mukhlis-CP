@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import ContentCard from '@/components/ContentCard.astro';
+import PageHero from '@/components/PageHero.astro';
+import { getProgram, getSitus, slugify } from '@/lib/content';
+
+const site = getSitus();
+const activities = getProgram().ekstrakurikuler;
+---
+
+<BaseLayout title={`Ekstrakurikuler - ${site.nama}`} description="Kegiatan minat dan keterampilan santri Pondok Pesantren Al-Mukhlis.">
+  <Header />
+  <main id="main-content">
+    <PageHero title="Ekstrakurikuler" description="Kegiatan pengembangan minat dan keterampilan santri." image="banner-program.webp" />
+    <section class="section">
+      <div class="container">
+        <div class="notice">Jadwal dan keterangan tiap kegiatan belum tersedia. Foto bertanda dugaan perlu diperiksa penempatannya.</div>
+        <div class="content-grid-cards">
+          {activities.map((item) => (
+            <ContentCard
+              href={`/program/ekstrakurikuler/${slugify(item.nama)}`}
+              title={item.nama}
+              description="Jadwal dan keterangan akan segera dilengkapi."
+              image={item.foto[0]}
+              badge={item.foto_dugaan ? 'Penempatan foto masih dugaan' : undefined}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .notice { margin-bottom: 1.25rem; padding: 1rem 1.2rem; border-left: 4px solid var(--color-brand-gold); border-radius: var(--radius-md); background: var(--color-neutral-cream); }
+</style>

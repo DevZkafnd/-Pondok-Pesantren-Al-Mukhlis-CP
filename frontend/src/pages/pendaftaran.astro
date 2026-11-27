@@ -1,0 +1,65 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import PageHero from '@/components/PageHero.astro';
+import MediaImage from '@/components/MediaImage.astro';
+import { getKontak, getSantriBaru, getSitus } from '@/lib/content';
+import { waLink } from '@/lib/utils';
+
+const site = getSitus();
+const contact = getKontak();
+const admissions = getSantriBaru();
+const message = `Assalamu'alaikum, saya ingin bertanya mengenai pendaftaran santri baru tahun ajaran ${admissions.tahun_ajaran}.`;
+const whatsappHref = waLink(contact.whatsapp, message);
+---
+
+<BaseLayout title={`${admissions.judul} - ${site.nama}`} description={`Informasi penerimaan santri baru tahun ajaran ${admissions.tahun_ajaran}.`}>
+  <Header />
+  <main id="main-content">
+    <PageHero title={admissions.judul} description={`Tahun ajaran ${admissions.tahun_ajaran}`} image="banner-agenda-berita.webp" />
+    <section class="section">
+      <div class="container admission-layout">
+        <div>
+          {admissions.buka
+            ? <p class="status-open">Informasi penerimaan tersedia</p>
+            : <p class="status-closed">Status penerimaan belum dibuka.</p>}
+          {admissions.sorotan && (
+            <div class="promo-note">
+              <span class="badge badge-gold">Perlu konfirmasi</span>
+              <p>Informasi promo pada sumber data: {admissions.sorotan}. Masa berlakunya menunggu konfirmasi pengelola.</p>
+            </div>
+          )}
+          <h2>Persyaratan</h2>
+          {admissions.syarat
+            ? <p>{admissions.syarat}</p>
+            : <p class="soft-placeholder">Persyaratan pendaftaran akan segera dilengkapi oleh pengelola.</p>}
+          <h2>Jadwal pendaftaran</h2>
+          {admissions.jadwal
+            ? <p>{admissions.jadwal}</p>
+            : <p class="soft-placeholder">Jadwal pendaftaran belum tersedia.</p>}
+          <a class="btn btn-wa" href={whatsappHref} target="_blank" rel="noopener noreferrer">Tanyakan informasi melalui WhatsApp</a>
+        </div>
+        <aside class="poster-panel">
+          <MediaImage file={admissions.foto} className="admission-poster" />
+          <p>Poster penerimaan santri baru {admissions.tahun_ajaran}</p>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .admission-layout { display: grid; grid-template-columns: 1fr; gap: 2rem; align-items: start; }
+  @media (min-width: 900px) { .admission-layout { grid-template-columns: minmax(0, 1.5fr) minmax(18rem, 0.7fr); gap: 3rem; } }
+  .admission-layout h2 { margin: 1.7rem 0 0.5rem; color: var(--color-brand-primary-dark); font-size: 1.2rem; }
+  .admission-layout h2:first-of-type { margin-top: 1rem; }
+  .admission-layout p { line-height: 1.75; }
+  .status-open, .status-closed { display: inline-flex; padding: 0.45rem 0.75rem; border-radius: var(--radius-full); background: var(--color-neutral-cream); color: var(--color-brand-primary-dark); font-size: 0.85rem; font-weight: 750; }
+  .promo-note { margin: 1rem 0; padding: 1rem; border-left: 4px solid var(--color-brand-gold); border-radius: var(--radius-md); background: var(--color-neutral-cream); }
+  .promo-note p { margin-bottom: 0; }
+  .poster-panel { padding: 1rem; border: 1px solid var(--color-neutral-cream-dark); border-radius: var(--radius-xl); background: white; box-shadow: var(--shadow-sm); }
+  .admission-poster { margin: 0 auto; }
+  .poster-panel p { margin: 0.75rem 0 0; color: var(--color-neutral-gray-700); font-size: 0.85rem; text-align: center; }
+</style>

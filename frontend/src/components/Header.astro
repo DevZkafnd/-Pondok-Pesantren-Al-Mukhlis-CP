@@ -1,4 +1,6 @@
 ---
+import { getLogoUrl } from '@/lib/media';
+
 const navItems = [
   { label: 'Beranda', href: '/' },
   { label: 'Profil Pesantren', href: '/profil' },
@@ -8,6 +10,7 @@ const navItems = [
 ];
 
 const currentPath = Astro.url.pathname;
+const logoUrl = getLogoUrl();
 ---
 
 <header class="header" role="banner">
@@ -16,11 +19,12 @@ const currentPath = Astro.url.pathname;
       <div class="nav-brand">
         <a href="/" class="logo-link" aria-label="Beranda Pondok Pesantren Al-Mukhlis">
           <img
-            src="/logo-64.png"
+            src={logoUrl}
             alt="Logo Pondok Pesantren Al-Mukhlis"
             class="logo-circle"
             width="48"
             height="48"
+            loading="eager"
           />
           <span class="logo-text">
             <span class="logo-text-main">Al-Mukhlis</span>
@@ -35,7 +39,7 @@ const currentPath = Astro.url.pathname;
         class="menu-toggle"
         aria-expanded="false"
         aria-controls="nav-menu"
-        aria-label="Toggle menu"
+        aria-label="Buka menu"
       >
         <svg class="menu-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line class="menu-icon-line menu-icon-top" x1="3" y1="6" x2="21" y2="6" />
@@ -65,6 +69,7 @@ const currentPath = Astro.url.pathname;
 <style>
   .header {
     @apply bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm;
+    font-size: 1rem;
   }
 
   .nav {
@@ -101,6 +106,9 @@ const currentPath = Astro.url.pathname;
   /* Mobile Menu Toggle */
   .menu-toggle {
     @apply flex items-center justify-center bg-transparent border-none cursor-pointer p-2 text-neutral-charcoal;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--radius-md);
     transition: color var(--transition-fast);
   }
 
@@ -164,32 +172,48 @@ const currentPath = Astro.url.pathname;
 </style>
 
 <script>
-  // Mobile menu toggle
-  const menuToggle = document.querySelector('.menu-toggle');
-  const navMenu = document.querySelector('.nav-menu');
+  // Menu mobile: di-init ulang setiap navigasi (ClientRouter mengganti DOM).
+  function initHeaderMenu() {
+    const menuToggle = document.querySelector('.menu-toggle');
+    const navMenu = document.querySelector('.nav-menu');
 
-  if (menuToggle && navMenu) {
-    menuToggle.addEventListener('click', () => {
-      const isExpanded = menuToggle.getAttribute('aria-expanded') === 'true';
-      menuToggle.setAttribute('aria-expanded', String(!isExpanded));
-      navMenu.classList.toggle('is-open');
-    });
+    if (menuToggle && navMenu) {
+      menuToggle.addEventListener('click', () => {
+        const isExpanded = menuToggle.getAttribute('aria-expanded') === 'true';
+        const shouldOpen = !isExpanded;
+        menuToggle.setAttribute('aria-expanded', String(shouldOpen));
+        menuToggle.setAttribute('aria-label', shouldOpen ? 'Tutup menu' : 'Buka menu');
+        navMenu.classList.toggle('is-open', shouldOpen);
+      });
+    }
 
-    // Close menu when clicking outside
-    document.addEventListener('click', (event) => {
-      const target = event.target as HTMLElement;
-      if (!target.closest('.nav')) {
-        menuToggle.setAttribute('aria-expanded', 'false');
-        navMenu.classList.remove('is-open');
-      }
-    });
+    // Handler global cukup di-bind sekali; di dalamnya selalu ambil elemen terbaru
+    const anyWindow = window as unknown as Record<string, boolean>;
+    if (!anyWindow.__almukhlisMenuGlobalBound) {
+      anyWindow.__almukhlisMenuGlobalBound = true;
 
-    // Close menu on escape key
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
-        menuToggle.setAttribute('aria-expanded', 'false');
-        navMenu.classList.remove('is-open');
-      }
-    });
+      const closeMenu = () => {
+        document.querySelector('.menu-toggle')?.setAttribute('aria-expanded', 'false');
+        document.querySelector('.menu-toggle')?.setAttribute('aria-label', 'Buka menu');
+        document.querySelector('.nav-menu')?.classList.remove('is-open');
+      };
+
+      // Tutup menu saat klik di luar area nav
+      document.addEventListener('click', (event) => {
+        const target = event.target as HTMLElement;
+        if (!target.closest('.nav')) closeMenu();
+      });
+
+      // Tutup menu saat tombol Escape ditekan
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          const menuWasOpen = document.querySelector('.menu-toggle')?.getAttribute('aria-expanded') === 'true';
+          closeMenu();
+          if (menuWasOpen) document.querySelector<HTMLElement>('.menu-toggle')?.focus();
+        }
+      });
+    }
   }
+
+  document.addEventListener('astro:page-load', initHeaderMenu);
 </script>

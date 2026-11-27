@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import PageHero from '@/components/PageHero.astro';
+import PhotoGallery from '@/components/PhotoGallery.astro';
+import { getMataPelajaranBySlug, getProgram } from '@/lib/content';
+
+const subjectRecord = Astro.params.slug ? getMataPelajaranBySlug(Astro.params.slug) : null;
+const program = getProgram();
+if (!subjectRecord) Astro.response.status = 404;
+---
+
+<BaseLayout title={subjectRecord ? `${subjectRecord.subject.nama} - Mata Pelajaran` : 'Pelajaran tidak ditemukan'}>
+  <Header />
+  <main id="main-content">
+    <PageHero title={subjectRecord?.subject.nama || 'Mata Pelajaran'} description={subjectRecord?.group || 'Detail mata pelajaran.'} image="banner-program.webp" />
+    <section class="section">
+      <div class="container detail-grid">
+        {subjectRecord ? (
+          <div class="detail-copy">
+            <p><strong>Kelompok:</strong> {subjectRecord.group}</p>
+            <p><strong>Tujuan:</strong> {subjectRecord.subject.tujuan || 'Tujuan pelajaran akan segera dilengkapi.'}</p>
+            <p><strong>Materi:</strong> {subjectRecord.subject.materi || 'Materi pelajaran akan segera dilengkapi.'}</p>
+          </div>
+        ) : <p class="soft-placeholder">Mata pelajaran tidak ditemukan.</p>}
+        <a class="btn btn-outline" href="/program/pelajaran">Kembali ke daftar pelajaran</a>
+        <PhotoGallery files={program.pelajaran_foto} />
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .detail-grid { display: grid; justify-items: start; gap: 1.25rem; }
+  .detail-copy { width: 100%; padding: 1.25rem; border-radius: var(--radius-xl); background: var(--color-neutral-cream); }
+  .detail-copy p { margin: 0.45rem 0; }
+</style>

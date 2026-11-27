@@ -1,0 +1,40 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import PageHero from '@/components/PageHero.astro';
+import PhotoGallery from '@/components/PhotoGallery.astro';
+import { getEkstrakurikulerBySlug } from '@/lib/content';
+
+const activity = Astro.params.slug ? getEkstrakurikulerBySlug(Astro.params.slug) : null;
+if (!activity) Astro.response.status = 404;
+---
+
+<BaseLayout title={activity ? `${activity.nama} - Ekstrakurikuler` : 'Kegiatan tidak ditemukan'}>
+  <Header />
+  <main id="main-content">
+    <PageHero title={activity?.nama || 'Ekstrakurikuler'} description="Kegiatan pengembangan minat dan keterampilan santri." image="banner-program.webp" />
+    <section class="section">
+      <div class="container detail-layout">
+        {activity ? (
+          <>
+            <div class="info-panel">
+              {activity.foto_dugaan && <span class="badge badge-gold">Penempatan foto masih dugaan</span>}
+              <p><strong>Jadwal:</strong> Jadwal kegiatan akan segera dilengkapi.</p>
+              <p><strong>Keterangan:</strong> Keterangan kegiatan akan segera dilengkapi.</p>
+            </div>
+            <PhotoGallery files={activity.foto} />
+          </>
+        ) : <p class="soft-placeholder">Kegiatan ekstrakurikuler tidak ditemukan.</p>}
+        <a class="btn btn-outline" href="/program/ekstrakurikuler">Kembali ke daftar ekstrakurikuler</a>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .detail-layout { display: grid; justify-items: start; gap: 1.25rem; }
+  .info-panel { display: grid; gap: 0.6rem; width: 100%; padding: 1.25rem; border-radius: var(--radius-xl); background: var(--color-neutral-cream); }
+  .info-panel p { margin: 0; }
+</style>

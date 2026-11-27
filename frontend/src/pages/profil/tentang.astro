@@ -1,0 +1,130 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import PageHero from '@/components/PageHero.astro';
+import { getPimpinan, getProfil, getStrukturOrganisasi, getSitus } from '@/lib/content';
+
+const site = getSitus();
+const profile = getProfil();
+const leader = getPimpinan();
+const organization = getStrukturOrganisasi();
+const milestones = [
+  { year: '1964', text: 'KH. Ahmad Sambas memulai pembelajaran dan syiar Islam melalui Masjid At-Taqwa.' },
+  { year: '1993', text: 'Yayasan Al-Mukhlis Panyaungan dibentuk.' },
+  { year: '1994', text: 'Madrasah Tsanawiyah Al-Mukhlis didirikan.' },
+  { year: '1997', text: 'Lembaga Pondok Pesantren didirikan secara formal.' },
+];
+---
+
+<BaseLayout title={`Tentang Pesantren - ${site.nama}`} description={profile.sejarah_ringkas}>
+  <Header />
+  <main id="main-content">
+    <PageHero title="Tentang Pesantren" description={profile.sejarah_ringkas} image="banner-profil.webp" />
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="eyebrow">Sejarah</p>
+          <h2 class="section-title">Berawal dari Kampung Panyaungan</h2>
+          <p class="section-subtitle">
+            Mama Ardiwinata tercatat sebagai tokoh awal syiar Islam di Kampung Panyaungan.
+            Hubungan keluarga dengan KH. Ahmad Sambas masih perlu dikonfirmasi.
+          </p>
+        </div>
+        <ol class="timeline">
+          {milestones.map((item) => (
+            <li>
+              <span>{item.year}</span>
+              <p>{item.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section-cream">
+      <div class="container two-column">
+        <article class="statement-card">
+          <p class="eyebrow">Visi</p>
+          <h2>{profile.visi}</h2>
+        </article>
+        <article class="statement-card">
+          <p class="eyebrow">Misi</p>
+          <p>{profile.misi_pengantar}</p>
+          <ol>{profile.misi_poin.map((item) => <li>{item}</li>)}</ol>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="eyebrow">Nilai Dasar</p>
+          <h2 class="section-title">Prinsip dalam kehidupan pesantren</h2>
+        </div>
+        <div class="values-table">
+          {profile.nilai_dasar.map((item) => (
+            <div class="value-row">
+              <strong>{item.aspek}</strong>
+              <span>{item.nilai}</span>
+            </div>
+          ))}
+        </div>
+        <div class="pillar-grid mt-block">
+          {profile.pilar.map((item) => (
+            <article class="pillar-card">
+              <h3>{item.nama}</h3>
+              <p>{item.deskripsi}</p>
+              <ul>{item.poin.map((point) => <li>{point}</li>)}</ul>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-cream" id="pimpinan">
+      <div class="container">
+        <div class="section-header">
+          <p class="eyebrow">Pimpinan</p>
+          <h2 class="section-title">{leader.nama}</h2>
+          <p class="section-subtitle">{leader.jabatan || 'Jabatan resmi pimpinan menunggu konfirmasi.'}</p>
+        </div>
+        {leader.pendidikan.length > 0 && (
+          <div class="statement-card">
+            <h3>Riwayat pendidikan</h3>
+            <ul>{leader.pendidikan.map((item) => <li>{item}</li>)}</ul>
+          </div>
+        )}
+        {leader.profil_singkat
+          ? <p>{leader.profil_singkat}</p>
+          : <p class="soft-placeholder">Profil singkat pimpinan akan dilengkapi setelah tersedia.</p>}
+        {organization
+          ? <pre class="organization-data">{JSON.stringify(organization, null, 2)}</pre>
+          : <p class="soft-placeholder">Struktur organisasi menunggu konfirmasi.</p>}
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .eyebrow { margin: 0 0 0.65rem; color: var(--color-brand-secondary); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
+  .timeline { display: grid; gap: 0; max-width: 52rem; margin: 0 auto; padding: 0; list-style: none; }
+  .timeline li { display: grid; grid-template-columns: 5rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--color-neutral-cream-dark); }
+  .timeline li span { color: var(--color-brand-primary); font-size: 1.15rem; font-weight: 800; }
+  .timeline li p { margin: 0; }
+  .two-column, .pillar-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+  @media (min-width: 800px) { .two-column, .pillar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; } }
+  @media (min-width: 1120px) { .pillar-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .statement-card, .pillar-card { padding: 1.4rem; border: 1px solid rgb(46 125 50 / 0.12); border-radius: var(--radius-xl); background: white; box-shadow: var(--shadow-sm); }
+  .statement-card h2 { margin: 0; color: var(--color-brand-primary-dark); font-size: 1.35rem; line-height: 1.5; }
+  .statement-card p { line-height: 1.75; }
+  .statement-card ol, .statement-card ul, .pillar-card ul { display: grid; gap: 0.5rem; padding-left: 1.25rem; }
+  .pillar-card h3 { margin: 0; color: var(--color-brand-primary-dark); }
+  .pillar-card p { line-height: 1.65; }
+  .values-table { display: grid; grid-template-columns: 1fr; gap: 0.5rem; }
+  @media (min-width: 700px) { .values-table { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .value-row { display: grid; grid-template-columns: minmax(7rem, 0.65fr) 1fr; gap: 0.7rem; padding: 0.85rem; border-radius: var(--radius-md); background: var(--color-neutral-cream); }
+  .value-row strong { color: var(--color-brand-primary-dark); }
+  .organization-data { overflow-x: auto; padding: 1rem; border-radius: var(--radius-md); background: var(--color-neutral-cream); }
+</style>

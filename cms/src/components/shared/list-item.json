@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_shared_list_items",
+  "info": {
+    "displayName": "Item Daftar",
+    "icon": "list",
+    "description": "Satu butir daftar bernomor (misi, syarat, langkah)"
+  },
+  "options": {},
+  "attributes": {
+    "text": {
+      "type": "string",
+      "required": true
+    },
+    "sortOrder": {
+      "type": "integer",
+      "default": 0
+    }
+  }
+}

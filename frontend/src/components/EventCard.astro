@@ -1,0 +1,42 @@
+---
+import type { EventItem } from '@/lib/strapi';
+import { getStrapiMediaUrl } from '@/lib/media';
+import { dayOfMonth, excerpt, formatDayName, monthShort } from '@/lib/utils';
+
+interface Props {
+  event: EventItem;
+}
+
+const { event } = Astro.props;
+const cover = getStrapiMediaUrl(event.cover);
+const summary = excerpt(event.description, 140);
+---
+
+<a class="card card-link event-card" href={`/agenda/${event.slug}`}>
+  {
+    cover ? (
+      <img
+        class="card-media"
+        src={cover}
+        alt={event.cover?.alternativeText || event.title}
+        loading="lazy"
+        width="640"
+        height="400"
+      />
+    ) : (
+      <div class="card-media event-media-date" aria-hidden="true">
+        <span class="event-media-day">{dayOfMonth(event.startDate)}</span>
+        <span class="event-media-month">{monthShort(event.startDate)}</span>
+      </div>
+    )
+  }
+  <div class="card-body">
+    <span class="card-meta">
+      {formatDayName(event.startDate)}, {dayOfMonth(event.startDate)} {monthShort(event.startDate)}{' '}
+      {event.time ? `• ${event.time}` : ''}
+    </span>
+    <h3 class="card-title">{event.title}</h3>
+    {summary && <p class="card-text">{summary}</p>}
+    {event.location && <p class="event-location">📍 {event.location}</p>}
+  </div>
+</a>

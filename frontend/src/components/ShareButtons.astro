@@ -1,0 +1,55 @@
+---
+interface Props {
+  url: string;
+  title: string;
+  text?: string;
+}
+
+const { url, title, text } = Astro.props;
+const shareText = text ? `${title} — ${text}` : title;
+const waHref = `https://wa.me/?text=${encodeURIComponent(`${shareText} ${url}`)}`;
+const fbHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+const xHref = `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(shareText)}`;
+---
+
+<div class="share-buttons" data-share>
+  <span class="share-label">Bagikan:</span>
+  <a class="share-btn share-wa" href={waHref} target="_blank" rel="noopener" aria-label="Bagikan ke WhatsApp">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1a12 12 0 0 1-5.4-4.7c-.4-.6-.9-1.6-.9-2.4s.5-1.2.7-1.4c.2-.2.4-.3.6-.3h.4c.2 0 .4 0 .5.4l.7 1.7c.1.2 0 .3-.1.5l-.3.4c-.1.1-.2.3-.1.5.2.4.6 1 1 1.4.5.5 1.1.9 1.5 1.1.2.1.4.1.5-.1l.6-.7c.2-.2.3-.2.5-.1l1.6.8c.2.1.4.2.4.3.1.3.1.7 0 1Z"/></svg>
+  </a>
+  <a class="share-btn share-fb" href={fbHref} target="_blank" rel="noopener" aria-label="Bagikan ke Facebook">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 22v-8h2.7l.4-3H13V9c0-.9.3-1.5 1.6-1.5H16V4.8c-.3 0-1.2-.1-2.3-.1-2.3 0-3.7 1.3-3.7 3.9V11H7.5v3H10v8h3Z"/></svg>
+  </a>
+  <a class="share-btn share-x" href={xHref} target="_blank" rel="noopener" aria-label="Bagikan ke X">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 3h3l-6.6 7.5L21.7 21h-5.4l-4.2-5.5L7 21H4l7-8L2.6 3h5.5l3.8 5L17.5 3Z"/></svg>
+  </a>
+  <button type="button" class="share-btn share-copy" data-share-copy data-url={url} aria-label="Salin tautan">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+    <span data-share-copy-label aria-live="polite" aria-atomic="true">Salin</span>
+  </button>
+</div>
+
+<script>
+  document.addEventListener('click', async (event) => {
+    if (!(event.target instanceof Element)) return;
+
+    const button = event.target.closest<HTMLButtonElement>('[data-share-copy]');
+    if (!button) return;
+
+    const url = button.dataset.url || window.location.href;
+    const label = button.querySelector('[data-share-copy-label]');
+    try {
+      await navigator.clipboard.writeText(url);
+      if (label) {
+        label.textContent = 'Tersalin!';
+        button.setAttribute('aria-label', 'Tautan berhasil disalin');
+        window.setTimeout(() => {
+          label.textContent = 'Salin';
+          button.setAttribute('aria-label', 'Salin tautan');
+        }, 2000);
+      }
+    } catch {
+      window.prompt('Salin tautan berikut:', url);
+    }
+  });
+</script>

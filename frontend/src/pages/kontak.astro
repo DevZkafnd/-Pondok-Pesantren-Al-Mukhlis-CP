@@ -2,128 +2,83 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import PageHero from '@/components/PageHero.astro';
+import { getKontak, getSantriBaru, getSitus } from '@/lib/content';
+import { waLink } from '@/lib/utils';
+
+const site = getSitus();
+const contact = getKontak();
+const admissions = getSantriBaru();
+const contactHref = waLink(contact.whatsapp, contact.pesan_wa_umum);
+const admissionHref = waLink(
+  contact.whatsapp,
+  `Assalamu'alaikum, saya ingin bertanya mengenai pendaftaran santri baru tahun ajaran ${admissions.tahun_ajaran}.`,
+);
+const mapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(contact.peta_query)}&output=embed`;
+const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.peta_query)}`;
 ---
 
-<BaseLayout
-  title="Kontak - Pondok Pesantren Al-Mukhlis"
-  description="Hubungi kami untuk informasi lebih lanjut tentang Pondok Pesantren Al-Mukhlis."
->
+<BaseLayout title={`Kontak - ${site.nama}`} description={`Alamat dan WhatsApp Pondok Pesantren Al-Mukhlis, ${site.lokasi_singkat}.`}>
   <Header />
-  
   <main id="main-content">
-    <section class="page-header">
-      <div class="container">
-        <h1 class="page-title">Hubungi Kami</h1>
-        <p class="page-subtitle">
-          Kami siap membantu Anda dengan informasi yang dibutuhkan
-        </p>
+    <PageHero title="Hubungi Kami" description="Silakan hubungi pengelola untuk informasi Pondok Pesantren Al-Mukhlis." image="banner-profil.webp" />
+    <section class="section">
+      <div class="container contact-layout">
+        <div>
+          <p class="eyebrow">WhatsApp Pengelola</p>
+          <h2 class="section-title">Kami siap membantu</h2>
+          <p class="contact-intro">Kirim pertanyaan melalui WhatsApp. Pesan awal sudah disiapkan dan dapat diubah sebelum dikirim.</p>
+          <a class="btn btn-wa" href={contactHref} target="_blank" rel="noopener noreferrer">Chat WhatsApp {contact.whatsapp_tampil}</a>
+          <p class="contact-note">Nomor WhatsApp pada sumber konten masih menunggu konfirmasi resmi.</p>
+          <div class="contact-card">
+            <h3>Alamat</h3>
+            <address>{contact.alamat}</address>
+            <a href={mapLink} target="_blank" rel="noopener noreferrer">Buka petunjuk arah</a>
+          </div>
+          <p class="soft-placeholder">Informasi kode pos dan tautan media sosial menunggu konfirmasi.</p>
+        </div>
+        <div class="map-card">
+          <iframe
+            src={mapEmbedUrl}
+            title={`Peta lokasi ${site.nama}`}
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen
+          ></iframe>
+        </div>
       </div>
     </section>
-
-    <section class="section">
-      <div class="container">
-        <div class="content-grid">
-          <div class="content-box">
-            <p class="notice">
-              <strong>Catatan:</strong> Ini adalah halaman placeholder. Informasi kontak lengkap, 
-              peta lokasi, dan formulir kontak akan diisi oleh pengelola melalui CMS Strapi.
-            </p>
-            
-            <h2>Alamat</h2>
-            <p>
-              Panyaungan, Bandung<br />
-              Jawa Barat, Indonesia
-            </p>
-            
-            <h2>Kontak</h2>
-            <p>
-              <strong>Email:</strong> info@almukhlis.ac.id<br />
-              <strong>Telepon:</strong> (Akan diperbarui)<br />
-              <strong>WhatsApp:</strong> (Akan diperbarui)
-            </p>
-            
-            <h2>Jam Operasional</h2>
-            <p>
-              Senin - Jumat: 08.00 - 16.00 WIB<br />
-              Sabtu: 08.00 - 12.00 WIB<br />
-              Minggu & Libur: Tutup
-            </p>
-          </div>
-          
-          <div class="map-placeholder">
-            <svg width="100%" height="100%" viewBox="0 0 400 400">
-              <rect width="400" height="400" fill="var(--color-neutral-cream)" />
-              <text x="50%" y="50%" text-anchor="middle" fill="var(--color-neutral-gray-700)" font-size="18">
-                Peta Lokasi
-              </text>
-              <text x="50%" y="55%" text-anchor="middle" fill="var(--color-neutral-gray-700)" font-size="14">
-                (Akan ditambahkan Google Maps)
-              </text>
-            </svg>
-          </div>
+    <section class="section section-cream">
+      <div class="container admissions-prompt">
+        <div>
+          <p class="eyebrow">Penerimaan Santri Baru</p>
+          <h2>{admissions.tahun_ajaran}</h2>
+          <p>Untuk pertanyaan pendaftaran, kirim pesan langsung kepada pengelola.</p>
+        </div>
+        <div class="prompt-actions">
+          <a class="btn btn-primary" href="/pendaftaran">Lihat informasi pendaftaran</a>
+          <a class="btn btn-outline" href={admissionHref} target="_blank" rel="noopener noreferrer">Tanya via WhatsApp</a>
         </div>
       </div>
     </section>
   </main>
-
   <Footer />
 </BaseLayout>
 
 <style>
-  .page-header {
-    background: linear-gradient(135deg, var(--color-brand-primary) 0%, var(--color-brand-primary-dark) 100%);
-    color: var(--color-neutral-white);
-    padding: 3rem 0;
-    text-align: center;
-  }
-
-  .page-title {
-    font-size: clamp(2rem, 5vw, 2.5rem);
-    font-weight: 700;
-    margin: 0 0 0.75rem 0;
-  }
-
-  .page-subtitle {
-    font-size: 1.125rem;
-    margin: 0;
-    opacity: 0.95;
-  }
-
-  .content-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
-  }
-
-  @media (min-width: 768px) {
-    .content-grid {
-      grid-template-columns: 1fr 1fr;
-      gap: 3rem;
-    }
-  }
-
-  .content-box h2 {
-    color: var(--color-brand-primary);
-    margin-top: 1.5rem;
-    margin-bottom: 0.75rem;
-  }
-
-  .content-box h2:first-of-type {
-    margin-top: 0;
-  }
-
-  .notice {
-    background-color: var(--color-neutral-cream);
-    padding: 1rem 1.25rem;
-    border-radius: var(--radius-md);
-    border-left: 4px solid var(--color-brand-gold);
-    margin-bottom: 2rem;
-  }
-
-  .map-placeholder {
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    box-shadow: var(--shadow-lg);
-    min-height: 400px;
-  }
+  .eyebrow { margin: 0 0 0.65rem; color: var(--color-brand-secondary); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
+  .contact-layout { display: grid; grid-template-columns: 1fr; gap: 2rem; align-items: start; }
+  @media (min-width: 900px) { .contact-layout { grid-template-columns: 0.9fr 1.1fr; gap: 3rem; } }
+  .contact-intro { max-width: 46ch; margin: 1rem 0 1.5rem; line-height: 1.75; }
+  .contact-card { display: grid; gap: 0.5rem; margin-top: 1.5rem; padding: 1.25rem; border-radius: var(--radius-lg); background: var(--color-neutral-cream); }
+  .contact-card h3, .contact-card address { margin: 0; }
+  .contact-card h3 { color: var(--color-brand-primary-dark); }
+  .contact-card address { font-style: normal; line-height: 1.7; }
+  .contact-card a { color: var(--color-brand-primary-dark); font-weight: 700; }
+  .map-card { min-height: 22rem; overflow: hidden; border-radius: var(--radius-xl); box-shadow: var(--shadow-md); }
+  .map-card iframe { display: block; width: 100%; height: 100%; min-height: 22rem; border: 0; }
+  .admissions-prompt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; }
+  .admissions-prompt h2, .admissions-prompt p { margin: 0; }
+  .admissions-prompt p:not(.eyebrow) { margin-top: 0.5rem; }
+  .prompt-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
 </style>

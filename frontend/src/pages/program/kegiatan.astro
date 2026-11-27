@@ -1,0 +1,82 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import PageHero from '@/components/PageHero.astro';
+import PhotoGallery from '@/components/PhotoGallery.astro';
+import { getProgram, getSitus } from '@/lib/content';
+
+const site = getSitus();
+const program = getProgram();
+---
+
+<BaseLayout title={`Kegiatan Santri - ${site.nama}`} description={program.gambaran}>
+  <Header />
+  <main id="main-content">
+    <PageHero title="Kegiatan Santri" description={program.gambaran} image="banner-program.webp" />
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="eyebrow">Rutinitas</p>
+          <h2 class="section-title">Jadwal kegiatan harian</h2>
+        </div>
+        <div class="schedule-list">
+          {program.harian.map((item, index) => (
+            <article class="schedule-item">
+              <span class="schedule-number">{String(index + 1).padStart(2, '0')}</span>
+              <time>{item.jam}</time>
+              <p>{item.kegiatan}</p>
+            </article>
+          ))}
+        </div>
+        <div class="mt-block"><PhotoGallery files={program.harian_foto} /></div>
+      </div>
+    </section>
+
+    <section class="section section-cream" id="bulanan-tahunan">
+      <div class="container">
+        <div class="section-header">
+          <p class="eyebrow">Agenda Rutin</p>
+          <h2 class="section-title">Kegiatan bulanan dan tahunan</h2>
+        </div>
+        <div class="activity-columns">
+          <section class="activity-panel">
+            <h3>Kegiatan Bulanan</h3>
+            <ul>{program.bulanan.map((item) => (
+              <li><strong>{item.nama}</strong><span>{item.keterangan || 'Keterangan akan segera dilengkapi.'}</span></li>
+            ))}</ul>
+          </section>
+          <section class="activity-panel">
+            <h3>Kegiatan Tahunan</h3>
+            <ul>{program.tahunan.map((item) => (
+              <li><strong>{item.nama}</strong><span>{item.keterangan || 'Keterangan akan segera dilengkapi.'}</span></li>
+            ))}</ul>
+          </section>
+        </div>
+        <div class="section-header mt-block">
+          <h2 class="section-title">Dokumentasi kegiatan</h2>
+        </div>
+        <PhotoGallery files={program.dokumentasi_kegiatan} />
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .eyebrow { margin: 0 0 0.65rem; color: var(--color-brand-secondary); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
+  .schedule-list { display: grid; grid-template-columns: 1fr; gap: 0.6rem; }
+  @media (min-width: 740px) { .schedule-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .schedule-item { display: grid; grid-template-columns: 2rem 4.5rem 1fr; align-items: center; gap: 0.65rem; padding: 0.9rem; border: 1px solid var(--color-neutral-cream-dark); border-radius: var(--radius-lg); background: white; }
+  .schedule-number { color: var(--color-brand-gold-dark); font-size: 0.75rem; font-weight: 800; }
+  .schedule-item time { color: var(--color-brand-primary-dark); font-weight: 800; }
+  .schedule-item p { margin: 0; }
+  .activity-columns { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+  @media (min-width: 800px) { .activity-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .activity-panel { padding: 1.25rem; border-radius: var(--radius-xl); background: white; box-shadow: var(--shadow-sm); }
+  .activity-panel h3 { margin: 0 0 1rem; color: var(--color-brand-primary-dark); }
+  .activity-panel ul { display: grid; gap: 0.8rem; margin: 0; padding: 0; list-style: none; }
+  .activity-panel li { display: grid; gap: 0.2rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--color-neutral-cream-dark); }
+  .activity-panel li:last-child { padding-bottom: 0; border: 0; }
+  .activity-panel li span { color: var(--color-neutral-gray-700); font-size: 0.88rem; }
+</style>

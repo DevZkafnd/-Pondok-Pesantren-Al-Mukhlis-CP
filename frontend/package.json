@@ -4,18 +4,28 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "npm run media:sync && npm run content:check",
     "dev": "astro dev",
     "start": "astro dev",
+    "prebuild": "npm run media:sync -- --public && npm run content:check",
     "build": "astro check && astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "media:sync": "node ./scripts/sync-media.mjs",
+    "content:check": "node ./scripts/content-check.mjs",
+    "check:links": "node ./scripts/check-links.mjs"
   },
   "dependencies": {
-    "astro": "^5.18.2"
+    "@astrojs/node": "^9.5.5",
+    "@lucide/astro": "^1.79.0",
+    "astro": "^5.18.2",
+    "marked": "^18.2.1",
+    "motion": "^14.14.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/tailwind": "^6.0.2",
+    "@types/node": "^22.0.0",
     "tailwindcss": "^3.4.18",
     "typescript": "^5.7.3"
   },

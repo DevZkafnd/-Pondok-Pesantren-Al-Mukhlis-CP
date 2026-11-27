@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test All R2 Paths - Al-Mukhlis</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            background: #f5f5f5;
+        }
+        h1 { color: #2E7D32; }
+        .success-box {
+            background: #4CAF50;
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            font-weight: 600;
+        }
+        .test-item {
+            background: white;
+            margin: 1rem 0;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+        }
+        .test-item.success {
+            border-color: #4CAF50;
+            background: #f1f8f4;
+        }
+        .test-item.failed {
+            border-color: #ccc;
+            opacity: 0.7;
+        }
+        img {
+            max-width: 150px;
+            border: 2px solid #ddd;
+            border-radius: 50%;
+            padding: 4px;
+        }
+        .url {
+            word-break: break-all;
+            background: #f5f5f5;
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-size: 0.813rem;
+            font-family: monospace;
+            margin: 0.5rem 0;
+        }
+        .status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-weight: 600;
+            margin: 0.5rem 0;
+            font-size: 0.875rem;
+        }
+        .success { background: #4CAF50; color: white; }
+        .error { background: #f44336; color: white; }
+        .loading { background: #FFC107; color: black; }
+        button {
+            background: #2E7D32;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 0.25rem;
+        }
+        button:hover { background: #1B5E20; }
+        .copy-btn {
+            background: #1976D2;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test All R2 Paths - Logo Al-Mukhlis</h1>
+    
+    <div id="success-message" style="display: none;" class="success-box">
+        ✅ <strong>LOGO FOUND!</strong> Path yang benar: <span id="correct-path"></span>
+        <br><button onclick="copyCorrectPath()">📋 Copy Path</button>
+    </div>
+
+    <p><strong>Base URL R2:</strong></p>
+    <div class="url">https://ac89b4d2ab24492e17a0cb7ee1cdac5f.r2.cloudflarestorage.com/al-mukhlis-media-dev</div>
+
+    <p>Testing semua kemungkinan path logo...</p>
+
+    <div id="tests-container"></div>
+
+    <script>
+        const baseUrl = 'https://ac89b4d2ab24492e17a0cb7ee1cdac5f.r2.cloudflarestorage.com/al-mukhlis-media-dev';
+        
+        const testPaths = [
+            // Folder logo/ dengan berbagai format nama
+            'logo/logo_pesantren_al_mukhlis.jpeg',
+            'logo/logo pesantren al mukhlis.jpeg',
+            'logo/logo-pesantren-al-mukhlis.jpeg',
+            'logo/logo.jpeg',
+            'logo/logo.jpg',
+            'logo/logo.png',
+            'logo/logo_al_mukhlis.jpeg',
+            'logo/al-mukhlis.jpeg',
+            
+            // Folder assset/ (typo di dashboard)
+            'assset/logo_pesantren_al_mukhlis.jpeg',
+            'assset/logo pesantren al mukhlis.jpeg',
+            'assset/logo.jpeg',
+            'assset/logo.jpg',
+            
+            // Root bucket
+            'logo_pesantren_al_mukhlis.jpeg',
+            'logo pesantren al mukhlis.jpeg',
+            'logo.jpeg',
+            'logo.jpg',
+            
+            // Uploads folder (Strapi default)
+            'uploads/logo_pesantren_al_mukhlis.jpeg',
+            'uploads/logo.jpeg',
+        ];
+
+        let correctPath = null;
+
+        function createTest(path) {
+            const fullUrl = `${baseUrl}/${path}`;
+            const encodedUrl = fullUrl.replace(/ /g, '%20');
+            
+            const div = document.createElement('div');
+            div.className = 'test-item';
+            div.innerHTML = `
+                <h3>Testing: <code>${path}</code></h3>
+                <div class="url">${encodedUrl} <button class="copy-btn" onclick="copyUrl('${encodedUrl}')">📋 Copy</button></div>
+                <img 
+                    src="${encodedUrl}" 
+                    alt="Logo Test"
+                    onload="handleSuccess(this, '${path}')"
+                    onerror="handleError(this)"
+                />
+                <br>
+                <span class="status loading">⏳ Loading...</span>
+            `;
+            
+            return div;
+        }
+
+        function handleSuccess(img, path) {
+            const item = img.closest('.test-item');
+            const status = item.querySelector('.status');
+            
+            item.className = 'test-item success';
+            status.className = 'status success';
+            status.textContent = '✅ FOUND! This is the correct path!';
+            
+            if (!correctPath) {
+                correctPath = path;
+                document.getElementById('success-message').style.display = 'block';
+                document.getElementById('correct-path').textContent = path;
+                
+                // Scroll to success message
+                document.getElementById('success-message').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function handleError(img) {
+            const item = img.closest('.test-item');
+            const status = item.querySelector('.status');
+            
+            item.className = 'test-item failed';
+            status.className = 'status error';
+            status.textContent = '❌ Not found';
+            
+            img.style.display = 'none';
+        }
+
+        function copyUrl(url) {
+            navigator.clipboard.writeText(url).then(() => {
+                alert('✅ URL copied to clipboard!');
+            });
+        }
+
+        function copyCorrectPath() {
+            const fullPath = `${baseUrl}/${correctPath}`;
+            const codeSnippet = `export function getLogoUrl(): string {\n  return getR2Url('${correctPath}');\n}`;
+            
+            navigator.clipboard.writeText(codeSnippet).then(() => {
+                alert(`✅ Code snippet copied!\n\nPaste ke file: frontend/src/lib/media.ts\n\nGanti function getLogoUrl()`);
+            });
+        }
+
+        // Create all tests
+        const container = document.getElementById('tests-container');
+        testPaths.forEach(path => {
+            container.appendChild(createTest(path));
+        });
+    </script>
+
+    <hr style="margin: 3rem 0;">
+
+    <h2>📝 Setelah Menemukan Path yang Benar</h2>
+    
+    <ol>
+        <li>Klik button <strong>"📋 Copy Path"</strong> pada test yang SUCCESS</li>
+        <li>Edit file: <code>frontend/src/lib/media.ts</code></li>
+        <li>Ganti function <code>getLogoUrl()</code> dengan path yang benar</li>
+        <li>Restart frontend: <code>npm run dev</code></li>
+        <li>Buka: <a href="http://localhost:4322">http://localhost:4322</a></li>
+        <li>Logo harus muncul! ✅</li>
+    </ol>
+
+    <h3>Atau langsung paste URL di browser:</h3>
+    <p>Buka Cloudflare Dashboard → R2 → Bucket → Klik file logo → Copy URL</p>
+
+    <hr style="margin: 3rem 0;">
+
+    <h2>🔧 Quick Links</h2>
+    <ul>
+        <li><a href="http://localhost:4322" target="_blank">Frontend Dev</a></li>
+        <li><a href="https://dash.cloudflare.com/" target="_blank">Cloudflare Dashboard</a></li>
+        <li><a href="TEST_R2_ASSETS.html">Test R2 Assets (Simple)</a></li>
+    </ul>
+</body>
+</html>

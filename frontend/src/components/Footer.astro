@@ -1,202 +1,135 @@
 ---
+import { getKontak, getSitus } from '@/lib/content';
+import { waLink } from '@/lib/utils';
+
+const site = getSitus();
+const contact = getKontak();
 const currentYear = new Date().getFullYear();
+const whatsappHref = waLink(contact.whatsapp, contact.pesan_wa_umum);
 ---
 
 <footer class="footer" role="contentinfo">
   <div class="container">
     <div class="footer-grid">
-      <!-- Logo dan Info -->
       <div class="footer-section">
-        <div class="footer-brand">
+        <a class="footer-brand" href="/" aria-label={`Beranda ${site.nama}`}>
           <img
-            src="/logo-64.png"
-            alt="Logo Pondok Pesantren Al-Mukhlis"
+            src="/logo.jpeg"
+            alt={`Logo ${site.nama}`}
             class="logo-circle"
             width="48"
             height="48"
+            loading="lazy"
           />
-          <div>
-            <div class="footer-title">Pondok Pesantren Al-Mukhlis</div>
-            <div class="footer-subtitle">Panyaungan, Bandung</div>
-          </div>
-        </div>
-        <p class="footer-text">
-          Lembaga pendidikan Islam yang menyelenggarakan program pendidikan agama dan umum
-          dengan landasan nilai-nilai Islami.
-        </p>
+          <span>
+            <span class="footer-title">{site.nama}</span>
+            <span class="footer-subtitle">{site.lokasi_singkat}</span>
+          </span>
+        </a>
+        <p class="footer-text">{site.slogan}</p>
+        <p class="footer-note">Tautan media sosial menunggu konfirmasi.</p>
       </div>
 
-      <!-- Navigasi -->
       <div class="footer-section">
-        <h3 class="footer-heading">Navigasi</h3>
+        <h2 class="footer-heading">Navigasi</h2>
         <ul class="footer-links">
-          <li><a href="/">Beranda</a></li>
-          <li><a href="/profil">Profil Pesantren</a></li>
-          <li><a href="/program">Program Pendidikan</a></li>
-          <li><a href="/berita">Agenda & Berita</a></li>
-          <li><a href="/kontak">Kontak</a></li>
+          {site.menu.map((item) => <li><a href={item.path}>{item.label}</a></li>)}
+          <li><a href="/pendaftaran">Info Santri Baru</a></li>
         </ul>
       </div>
 
-      <!-- Kontak -->
       <div class="footer-section">
-        <h3 class="footer-heading">Kontak</h3>
-        <ul class="footer-contact">
-          <li>
-            <strong>Alamat:</strong><br />
-            Panyaungan, Bandung<br />
-            Jawa Barat, Indonesia
-          </li>
-          <li>
-            <strong>Email:</strong><br />
-            <a href="mailto:info@almukhlis.ac.id">info@almukhlis.ac.id</a>
-          </li>
-          <li>
-            <strong>Telepon:</strong><br />
-            <span class="text-note">(Akan diperbarui)</span>
-          </li>
-        </ul>
+        <h2 class="footer-heading">Kontak</h2>
+        <address class="footer-contact">
+          <p>{contact.alamat}</p>
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+            WhatsApp {contact.whatsapp_tampil}
+          </a>
+          <p class="footer-note">Nomor WhatsApp masih menunggu konfirmasi resmi.</p>
+        </address>
       </div>
     </div>
 
-    <!-- Bottom Bar -->
     <div class="footer-bottom">
-      <p class="footer-copyright">
-        &copy; {currentYear} Pondok Pesantren Al-Mukhlis. Seluruh hak cipta dilindungi.
-      </p>
-      <p class="footer-note">
-        <em>Catatan: Ini adalah konten contoh untuk pengembangan. Data akan diperbarui oleh pengelola pesantren.</em>
-      </p>
+      <p class="footer-copyright">&copy; {currentYear} {site.nama}</p>
+      <span class="footer-note">Panyaungan, Bandung</span>
     </div>
   </div>
 </footer>
 
+<a
+  class="floating-wa"
+  href={whatsappHref}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label="Hubungi pengelola via WhatsApp"
+>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1a12 12 0 0 1-5.4-4.7c-.4-.6-.9-1.6-.9-2.4s.5-1.2.7-1.4c.2-.2.4-.3.6-.3h.4c.2 0 .4 0 .5.4l.7 1.7c.1.2 0 .3-.1.5l-.3.4c-.1.1-.2.3-.1.5.2.4.6 1 1 1.4.5.5 1.1.9 1.5 1.1.2.1.4.1.5-.1l.6-.7c.2-.2.3-.2.5-.1l1.6.8c.2.1.4.2.4.3.1.3.1.7 0 1Z"/>
+  </svg>
+  <span>WhatsApp</span>
+</a>
+
 <style>
   .footer {
-    background-color: var(--color-neutral-charcoal);
-    color: var(--color-neutral-gray-200);
-    padding: 3rem 0 1.5rem;
     margin-top: auto;
+    padding: 3rem 0 1.5rem;
+    background: var(--color-neutral-charcoal);
+    color: var(--color-neutral-gray-200);
   }
 
   .footer-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 2.5rem;
+    gap: 2rem;
     margin-bottom: 2.5rem;
   }
 
   @media (min-width: 640px) {
-    .footer-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
+    .footer-grid { grid-template-columns: repeat(2, 1fr); }
   }
 
   @media (min-width: 1024px) {
-    .footer-grid {
-      grid-template-columns: 2fr 1fr 1fr;
-    }
+    .footer-grid { grid-template-columns: 2fr 1fr 1.2fr; }
   }
 
-  .footer-section {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .footer-brand {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .footer-title {
-    font-weight: 700;
-    font-size: 1.125rem;
-    color: var(--color-neutral-white);
-  }
-
-  .footer-subtitle {
-    font-size: 0.875rem;
-    color: var(--color-neutral-gray-300);
-  }
-
-  .footer-text {
-    font-size: 0.875rem;
-    line-height: 1.6;
-    margin: 0;
-  }
-
-  .footer-heading {
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--color-neutral-white);
-    margin: 0 0 0.75rem 0;
-  }
-
-  .footer-links,
-  .footer-contact {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .footer-links a,
-  .footer-contact a {
-    color: var(--color-neutral-gray-300);
-    text-decoration: none;
-    font-size: 0.875rem;
-    transition: color var(--transition-fast);
-  }
-
-  .footer-links a:hover,
-  .footer-contact a:hover {
-    color: var(--color-brand-primary-light);
-  }
-
-  .footer-contact li {
-    font-size: 0.875rem;
-    line-height: 1.6;
-  }
-
-  .footer-contact strong {
-    color: var(--color-neutral-white);
-  }
-
-  .text-note {
-    color: var(--color-neutral-gray-300);
-    font-style: italic;
-  }
-
-  .footer-bottom {
-    border-top: 1px solid var(--color-neutral-charcoal-light);
-    padding-top: 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    text-align: center;
-  }
-
-  .footer-copyright,
-  .footer-note {
-    font-size: 0.813rem;
-    margin: 0;
-  }
-
-  .footer-note {
-    color: var(--color-neutral-gray-300);
-  }
+  .footer-section { display: flex; flex-direction: column; gap: 1rem; }
+  .footer-brand { display: flex; align-items: center; gap: 0.75rem; color: inherit; text-decoration: none; }
+  .footer-brand > span { display: grid; gap: 0.15rem; }
+  .footer-title { color: var(--color-neutral-white); font-size: 1rem; font-weight: 750; }
+  .footer-subtitle { color: var(--color-neutral-gray-300); font-size: 0.82rem; }
+  .footer-text { max-width: 34ch; margin: 0; font-size: 0.9rem; }
+  .footer-social { display: flex; flex-wrap: wrap; gap: 0.85rem; }
+  .footer-social a, .footer-links a, .footer-contact a { color: var(--color-brand-lime); text-decoration: none; }
+  .footer-social a:hover, .footer-links a:hover, .footer-contact a:hover { text-decoration: underline; }
+  .footer-heading { margin: 0; color: var(--color-neutral-white); font-size: 1rem; }
+  .footer-links { display: grid; gap: 0.55rem; margin: 0; padding: 0; list-style: none; }
+  .footer-contact { display: grid; gap: 0.65rem; font-size: 0.9rem; font-style: normal; line-height: 1.65; }
+  .footer-contact p { margin: 0; }
+  .footer-bottom { display: flex; flex-direction: column; gap: 0.5rem; border-top: 1px solid var(--color-neutral-charcoal-light); padding-top: 1.25rem; text-align: center; }
+  .footer-copyright, .footer-note { margin: 0; font-size: 0.82rem; }
 
   @media (min-width: 768px) {
-    .footer-bottom {
-      flex-direction: row;
-      justify-content: space-between;
-      align-items: center;
-      text-align: left;
-    }
+    .footer-bottom { flex-direction: row; justify-content: space-between; text-align: left; }
   }
+
+  .floating-wa {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius-full);
+    background: #168a4a;
+    color: white;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: var(--shadow-lg);
+    transition: transform var(--transition-base), background var(--transition-base);
+  }
+
+  .floating-wa:hover { transform: translateY(-3px); background: #116f3b; }
 </style>

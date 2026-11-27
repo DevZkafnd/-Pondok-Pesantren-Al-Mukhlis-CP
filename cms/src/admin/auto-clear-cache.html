@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Clearing Cache...</title>
+  <style>
+    body {
+      font-family: system-ui;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background: #f0f0f0;
+    }
+    .container {
+      text-align: center;
+      background: white;
+      padding: 2rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🔄 Clearing Cache...</h2>
+    <p>Please wait, clearing browser cache...</p>
+  </div>
+  <script>
+    // Clear all caches
+    if ('caches' in window) {
+      caches.keys().then(keys => {
+        keys.forEach(key => caches.delete(key));
+      });
+    }
+    
+    // Clear storage
+    try {
+      localStorage.clear();
+      sessionStorage.clear();
+    } catch(e) {}
+    
+    // Set flag that cache is cleared
+    sessionStorage.setItem('cache_cleared', Date.now().toString());
+    
+    // Redirect to admin with cache busting
+    setTimeout(() => {
+      window.location.href = '/admin?_=' + Date.now();
+    }, 1000);
+  </script>
+</body>
+</html>

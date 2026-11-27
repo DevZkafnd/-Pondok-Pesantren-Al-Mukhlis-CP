@@ -1,0 +1,79 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import PageHero from '@/components/PageHero.astro';
+import MediaImage from '@/components/MediaImage.astro';
+import ShareButtons from '@/components/ShareButtons.astro';
+import { getPengumumanBySlug } from '@/lib/content';
+import { getMedia } from '@/lib/media';
+import { formatDate } from '@/lib/utils';
+
+const announcement = Astro.params.slug ? getPengumumanBySlug(Astro.params.slug) : null;
+if (!announcement) Astro.response.status = 404;
+const attachments = announcement?.lampiran.map((item) => ({ ...item, media: getMedia(item.file) })) ?? [];
+const bodyParagraphs = announcement
+  ? announcement.isi.filter((line) =>
+      !announcement.sorotan || (!line.toLowerCase().includes('gratis') && !line.toLowerCase().includes('whatsapp')),
+    )
+  : [];
+const pageUrl = new URL(Astro.url.pathname, Astro.site || Astro.url.origin).href;
+---
+
+<BaseLayout
+  title={announcement ? `${announcement.judul} - Pengumuman Al-Mukhlis` : 'Pengumuman tidak ditemukan'}
+  description={announcement?.ringkasan || 'Pengumuman Pondok Pesantren Al-Mukhlis.'}
+>
+  <Header />
+  <main id="main-content">
+    {announcement ? (
+      <>
+        <PageHero title={announcement.judul} description={announcement.ringkasan} image="banner-agenda-berita.webp" eyebrow={`Pengumuman · ${formatDate(announcement.tanggal)}`} />
+        <section class="section">
+          <div class="container announcement-body">
+            <MediaImage file={announcement.foto} className="announcement-cover" />
+            {announcement.contoh && <p class="notice"><strong>Contoh:</strong> informasi ini bukan pengumuman resmi.</p>}
+            {announcement.sorotan && (
+              <p class="notice">
+                Informasi promo pada sumber data: {announcement.isi.find((line) => line.includes('gratis')) || announcement.ringkasan}
+                <br /><strong>Masa berlakunya masih menunggu konfirmasi pengelola.</strong>
+                <br />Untuk pertanyaan, lihat kontak pesantren; nomor WhatsApp juga menunggu konfirmasi resmi.
+              </p>
+            )}
+            {bodyParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+            {attachments.length > 0 && (
+              <section class="attachment-panel">
+                <h2>Lampiran</h2>
+                <ul>
+                  {attachments.map((file) => (
+                    <li>
+                      {file.media.url
+                        ? <a href={file.media.url} download={file.nama}>{file.nama} <span aria-hidden="true">↓</span></a>
+                        : <span>{file.nama} — file belum tersedia.</span>}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            <ShareButtons url={pageUrl} title={announcement.judul} />
+            <a class="link-arrow" href="/berita#pengumuman">← Kembali ke pengumuman</a>
+          </div>
+        </section>
+      </>
+    ) : (
+      <section class="section"><div class="container soft-placeholder">Pengumuman tidak ditemukan. <a href="/berita#pengumuman">Kembali ke daftar pengumuman</a></div></section>
+    )}
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .announcement-body { max-width: 54rem; }
+  .announcement-body > p { line-height: 1.85; font-size: 1.05rem; }
+  .announcement-cover { margin: 0 auto 1.5rem; }
+  .notice { padding: 1rem; border-left: 4px solid var(--color-brand-gold); border-radius: var(--radius-md); background: var(--color-neutral-cream); }
+  .attachment-panel { margin: 2rem 0; padding: 1.25rem; border-radius: var(--radius-lg); background: var(--color-neutral-cream); }
+  .attachment-panel h2 { margin: 0 0 0.75rem; color: var(--color-brand-primary-dark); font-size: 1.1rem; }
+  .attachment-panel ul { display: grid; gap: 0.6rem; padding-left: 1.2rem; }
+  .attachment-panel a { color: var(--color-brand-primary-dark); font-weight: 700; }
+</style>

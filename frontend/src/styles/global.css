@@ -9,23 +9,45 @@
 
 @layer base {
   :root {
+    /* === Warna Brand (selaras tailwind.config.mjs) === */
+    --color-brand-primary: #2e7d32;
+    --color-brand-primary-dark: #1b5e20;
+    --color-brand-primary-light: #4f8e4b;
+    --color-brand-secondary: #4f6b1d;
+    --color-brand-secondary-dark: #3a4f15;
+    --color-brand-leaf: #3e9b34;
+    --color-brand-gold: #c9a227;
+    --color-brand-gold-dark: #a88520;
+    --color-brand-lime: #cdd535;
+
+    /* === Warna Netral === */
+    --color-neutral-white: #ffffff;
+    --color-neutral-cream: #f7f4e6;
+    --color-neutral-cream-dark: #ede9d8;
+    --color-neutral-charcoal: #1f2a1a;
+    --color-neutral-charcoal-light: #2d3d26;
+    --color-neutral-gray-200: #e5e7eb;
+    --color-neutral-gray-300: #d1d5db;
+    --color-neutral-gray-700: #374151;
+
     /* === Spacing === */
     --spacing-section: 4rem;
     --spacing-section-sm: 3rem;
     --spacing-container-padding: 1.5rem;
-    
+    --font-size-readable: 1.08rem;
+
     /* === Borders === */
     --radius-sm: 0.25rem;
     --radius-md: 0.375rem;
     --radius-lg: 0.5rem;
     --radius-xl: 0.75rem;
     --radius-full: 9999px;
-    
+
     /* === Shadows === */
     --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
     --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
     --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-    
+
     /* === Transitions === */
     --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
     --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -40,12 +62,41 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    scrollbar-color: var(--color-brand-primary) var(--color-neutral-cream);
+    scrollbar-width: thin;
+  }
+
+  ::-webkit-scrollbar {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-neutral-cream);
+    border: 1px solid var(--color-neutral-cream-dark);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    min-height: 2.5rem;
+    border: 2px solid var(--color-neutral-cream);
+    border-radius: var(--radius-full);
+    background: linear-gradient(180deg, var(--color-brand-primary-light), var(--color-brand-primary-dark));
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, var(--color-brand-gold), var(--color-brand-gold-dark));
   }
 
   body {
     @apply font-sans text-neutral-charcoal bg-white;
     margin: 0;
+    font-size: var(--font-size-readable);
     line-height: 1.6;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
   }
 
   /* === Focus Styles untuk Accessibility === */
@@ -100,5 +151,1192 @@
     object-fit: cover;
     aspect-ratio: 1;
   }
+
+  /* === Header halaman dalam === */
+  .page-header {
+    background: linear-gradient(135deg, var(--color-brand-primary) 0%, var(--color-brand-primary-dark) 100%);
+    color: var(--color-neutral-white);
+    padding: 3rem 0;
+    text-align: center;
+  }
+
+  .page-title {
+    font-size: clamp(2rem, 5vw, 2.5rem);
+    font-weight: 700;
+    margin: 0 0 0.75rem 0;
+  }
+
+  .page-subtitle {
+    font-size: 1.125rem;
+    margin: 0;
+    opacity: 0.95;
+  }
+
+  /* === Judul section === */
+  .section-title {
+    font-size: clamp(1.75rem, 4vw, 2.25rem);
+    font-weight: 700;
+    color: var(--color-brand-primary);
+    margin: 0;
+  }
+
+  .section-subtitle {
+    font-size: 1.125rem;
+    color: var(--color-neutral-gray-700);
+    margin: 0.75rem 0 0 0;
+  }
+
+  .section-header {
+    margin-bottom: 3rem;
+  }
+
+  .text-center {
+    text-align: center;
+  }
+
+  /* === Tombol === */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      color var(--transition-fast),
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      box-shadow var(--transition-fast),
+      transform var(--transition-fast);
+    cursor: pointer;
+    border: 2px solid transparent;
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .btn:active {
+    transform: translateY(0);
+  }
+
+  .btn-primary {
+    background-color: var(--color-brand-primary);
+    color: var(--color-neutral-white);
+  }
+
+  .btn-primary:hover {
+    background-color: var(--color-brand-primary-dark);
+  }
+
+  .btn-secondary {
+    background-color: var(--color-neutral-white);
+    color: var(--color-brand-primary);
+  }
+
+  .btn-secondary:hover {
+    background-color: var(--color-neutral-cream);
+  }
+
+  .btn-outline {
+    background-color: transparent;
+    color: var(--color-brand-primary);
+    border-color: var(--color-brand-primary);
+  }
+
+  .btn-outline:hover {
+    background-color: var(--color-brand-primary);
+    color: var(--color-neutral-white);
+  }
+
+  .btn-wa {
+    background-color: var(--color-brand-primary-dark);
+    color: var(--color-neutral-white);
+  }
+
+  .btn-wa:hover {
+    background-color: #144718;
+  }
+
+  .btn-wa:focus-visible {
+    outline-color: #1da851;
+  }
+
+  /* === Kartu === */
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .cards {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .cards {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-neutral-white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    transition: transform var(--transition-base), box-shadow var(--transition-base);
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .card-body {
+    padding: 1.25rem 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+  }
+
+  .card-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-brand-primary);
+    margin: 0;
+  }
+
+  .card-text {
+    color: var(--color-neutral-gray-700);
+    margin: 0;
+  }
+
+  .card-media {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    background-color: var(--color-neutral-cream);
+  }
+
+  .card-meta {
+    font-size: 0.813rem;
+    color: var(--color-neutral-gray-700);
+  }
+
+  /* === Kotak catatan === */
+  .notice {
+    background-color: var(--color-neutral-cream);
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius-md);
+    border-left: 4px solid var(--color-brand-gold);
+    margin: 0 0 2rem 0;
+  }
+
+  .empty-state {
+    background-color: var(--color-neutral-cream);
+    padding: 1.5rem;
+    border-radius: var(--radius-md);
+    color: var(--color-neutral-gray-700);
+    text-align: center;
+  }
+
+  /* === Tautan berpanah === */
+  .link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-brand-primary);
+    text-decoration: none;
+    font-weight: 600;
+    transition: gap var(--transition-fast);
+  }
+
+  .link-arrow:hover {
+    gap: 0.75rem;
+  }
+
+  /* === Konten rich text dari CMS === */
+  .rich-text {
+    line-height: 1.8;
+  }
+
+  .rich-text h2,
+  .rich-text h3 {
+    color: var(--color-brand-primary);
+    margin-top: 1.75rem;
+  }
+
+  .rich-text p {
+    margin: 0 0 1rem 0;
+  }
+
+  .rich-text ul,
+  .rich-text ol {
+    padding-left: 1.5rem;
+    margin: 0 0 1rem 0;
+  }
+
+  .rich-text img {
+    border-radius: var(--radius-lg);
+    margin: 1rem 0;
+  }
+
+  .rich-text a {
+    color: var(--color-brand-primary);
+  }
+
+  /* === Kartu sebagai tautan === */
+  a.card {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .card-media-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    color: var(--color-brand-primary);
+  }
+
+  .card-more {
+    margin-top: auto;
+    font-size: 0.875rem;
+  }
+
+  /* === Kartu agenda === */
+  .event-media-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--color-brand-primary) 0%, var(--color-brand-primary-dark) 100%);
+    color: var(--color-neutral-white);
+  }
+
+  .event-media-day {
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .event-media-month {
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .event-location {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--color-neutral-gray-700);
+  }
+
+  /* === Tombol ukuran kecil === */
+  .btn-sm {
+    padding: 0.375rem 0.875rem;
+    font-size: 0.813rem;
+  }
+
+  /* === Label / badge === */
+  .badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-full);
+    font-size: 0.75rem;
+    font-weight: 600;
+    background-color: var(--color-brand-primary-light);
+    color: var(--color-neutral-white);
+  }
+
+  .badge-gold {
+    background-color: var(--color-brand-gold);
+  }
+
+  .badge-outline {
+    background-color: transparent;
+    color: var(--color-brand-primary);
+    border: 1px solid var(--color-brand-primary);
+  }
+
+  /* === Banner pengumuman sorotan === */
+  .highlight-list {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .highlight-banner {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    background-color: var(--color-neutral-white);
+    border-left: 5px solid var(--color-brand-gold);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: transform var(--transition-base), box-shadow var(--transition-base);
+  }
+
+  .highlight-banner:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .highlight-media {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    background-color: var(--color-neutral-cream);
+  }
+
+  .highlight-body {
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .highlight-banner {
+      flex-direction: row;
+    }
+
+    .highlight-media {
+      width: 320px;
+      height: auto;
+      min-height: 180px;
+      flex-shrink: 0;
+    }
+  }
+
+  /* === Daftar pengumuman === */
+  .announcement-item {
+    background-color: var(--color-neutral-white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--color-neutral-gray-200);
+    padding: 1.25rem 1.5rem;
+  }
+
+  .announcement-item + .announcement-item {
+    margin-top: 1rem;
+  }
+
+  .announcement-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .announcement-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--color-brand-primary);
+    margin: 0;
+  }
+
+  .announcement-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .announcement-title a:hover {
+    text-decoration: underline;
+  }
+
+  .announcement-body {
+    margin: 0.75rem 0 0 0;
+    color: var(--color-neutral-gray-700);
+  }
+
+  /* === Unduhan lampiran === */
+  .attachment-list {
+    list-style: none;
+    margin: 1rem 0 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .attachment-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: var(--radius-md);
+    background-color: var(--color-neutral-cream);
+    color: var(--color-brand-primary);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    word-break: break-word;
+  }
+
+  .attachment-link:hover {
+    background-color: var(--color-neutral-cream-dark);
+  }
+
+  /* === Galeri + lightbox === */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .gallery-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .gallery-grid-wide {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .gallery-item {
+    position: relative;
+    display: block;
+    padding: 0;
+    border: none;
+    background-color: var(--color-neutral-cream);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    cursor: zoom-in;
+    aspect-ratio: 1;
+  }
+
+  .gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--transition-slow);
+  }
+
+  .gallery-item:hover img {
+    transform: scale(1.05);
+  }
+
+  .gallery-item-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0.75rem 0.6rem 0.4rem;
+    font-size: 0.75rem;
+    color: var(--color-neutral-white);
+    background: linear-gradient(to top, rgb(0 0 0 / 0.7), transparent);
+    text-align: left;
+  }
+
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    background-color: rgb(0 0 0 / 0.9);
+    color: var(--color-neutral-white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .lightbox:not([open]) {
+    display: none;
+  }
+
+  .lightbox::backdrop {
+    background: rgb(10 20 10 / 0.86);
+    backdrop-filter: blur(5px);
+  }
+
+  .lightbox-figure {
+    margin: 0;
+    max-width: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .lightbox-image {
+    max-width: 92vw;
+    max-height: 80vh;
+    object-fit: contain;
+    border-radius: var(--radius-md);
+  }
+
+  .lightbox-caption {
+    color: var(--color-neutral-white);
+    font-size: 0.9rem;
+    text-align: center;
+    max-width: 700px;
+  }
+
+  .lightbox-close,
+  .lightbox-nav {
+    position: absolute;
+    background-color: rgb(255 255 255 / 0.15);
+    color: var(--color-neutral-white);
+    border: none;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    font-size: 1.75rem;
+    line-height: 1;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lightbox-close:hover,
+  .lightbox-nav:hover {
+    background-color: rgb(255 255 255 / 0.3);
+  }
+
+  .lightbox-close {
+    top: 1rem;
+    right: 1rem;
+  }
+
+  .lightbox-prev {
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .lightbox-next {
+    right: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  /* === Kalender agenda === */
+  .calendar {
+    background-color: var(--color-neutral-white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 1.25rem;
+  }
+
+  .calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .calendar-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--color-brand-primary);
+    text-align: center;
+  }
+
+  .calendar-nav {
+    background-color: var(--color-neutral-cream);
+    border: none;
+    border-radius: var(--radius-md);
+    width: 36px;
+    height: 36px;
+    font-size: 1.25rem;
+    cursor: pointer;
+    color: var(--color-brand-primary);
+  }
+
+  .calendar-nav:hover {
+    background-color: var(--color-neutral-cream-dark);
+  }
+
+  .calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.25rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .calendar-weekday {
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-neutral-gray-700);
+    text-transform: uppercase;
+  }
+
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.25rem;
+  }
+
+  .calendar-day {
+    position: relative;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background-color: transparent;
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    color: var(--color-neutral-charcoal);
+  }
+
+  .calendar-day-empty {
+    visibility: hidden;
+  }
+
+  .calendar-day-today {
+    outline: 2px solid var(--color-brand-gold);
+  }
+
+  button.calendar-day-has-event {
+    background-color: var(--color-brand-primary);
+    color: var(--color-neutral-white);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  button.calendar-day-has-event:hover {
+    background-color: var(--color-brand-primary-dark);
+  }
+
+  .calendar-day-dot {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    font-size: 0.625rem;
+    font-weight: 700;
+    color: var(--color-brand-gold);
+  }
+
+  button.calendar-day-has-event .calendar-day-dot {
+    color: var(--color-brand-lime);
+  }
+
+  .calendar-detail {
+    margin-top: 1.25rem;
+    border-top: 1px solid var(--color-neutral-gray-200);
+    padding-top: 1rem;
+  }
+
+  .calendar-detail-title {
+    margin: 0 0 0.75rem 0;
+    font-size: 1rem;
+    color: var(--color-brand-primary);
+  }
+
+  .calendar-detail-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .calendar-detail-item {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+    background-color: var(--color-neutral-cream);
+    border-radius: var(--radius-md);
+    padding: 0.75rem 1rem;
+  }
+
+  .calendar-detail-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .calendar-detail-meta {
+    font-size: 0.813rem;
+    color: var(--color-neutral-gray-700);
+  }
+
+  .calendar-detail-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  /* === Tombol bagikan === */
+  .share-buttons {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .share-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-neutral-gray-700);
+  }
+
+  .share-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.5rem 0.8rem;
+    border-radius: var(--radius-md);
+    border: none;
+    cursor: pointer;
+    font-size: 0.813rem;
+    font-weight: 600;
+    color: var(--color-neutral-white);
+    text-decoration: none;
+    background-color: var(--color-neutral-gray-700);
+    transition: transform var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+  }
+
+  .share-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .share-wa {
+    background-color: var(--color-brand-primary-dark);
+  }
+
+  .share-fb {
+    background-color: #1877f2;
+  }
+
+  .share-x {
+    background-color: #111111;
+  }
+
+  .share-copy {
+    background-color: var(--color-neutral-cream-dark);
+    color: var(--color-neutral-charcoal);
+  }
+
+  /* === Tabel jadwal === */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: var(--color-neutral-white);
+    font-size: 0.9rem;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--color-neutral-gray-200);
+  }
+
+  .data-table thead th {
+    background-color: var(--color-brand-primary);
+    color: var(--color-neutral-white);
+    font-weight: 600;
+  }
+
+  .data-table tbody tr:nth-child(even) {
+    background-color: var(--color-neutral-cream);
+  }
+
+  .data-table td:first-child {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-brand-primary);
+    font-weight: 600;
+  }
+
+  /* === Profil pengajar === */
+  .teacher-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .teacher-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .teacher-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .teacher-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    background-color: var(--color-neutral-white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 1.25rem 1rem;
+    gap: 0.5rem;
+  }
+
+  .teacher-photo {
+    width: 96px;
+    height: 96px;
+    border-radius: var(--radius-full);
+    object-fit: cover;
+    background-color: var(--color-neutral-cream);
+  }
+
+  .teacher-photo-fallback {
+    width: 96px;
+    height: 96px;
+    border-radius: var(--radius-full);
+    background-color: var(--color-brand-primary-light);
+    color: var(--color-neutral-white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 700;
+  }
+
+  .teacher-name {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0;
+    color: var(--color-neutral-charcoal);
+  }
+
+  .teacher-role {
+    font-size: 0.813rem;
+    color: var(--color-neutral-gray-700);
+    margin: 0;
+  }
+
+  /* === Grup mata pelajaran === */
+  .subject-group {
+    margin-bottom: 2rem;
+  }
+
+  .subject-group-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--color-brand-primary);
+    margin: 0 0 1rem 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--color-neutral-cream-dark);
+  }
+
+  .subject-item {
+    background-color: var(--color-neutral-white);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .subject-name {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-neutral-charcoal);
+    margin: 0 0 0.35rem 0;
+  }
+
+  .subject-detail {
+    font-size: 0.875rem;
+    color: var(--color-neutral-gray-700);
+    margin: 0.15rem 0 0 0;
+  }
+
+  /* === Kotak CTA WhatsApp === */
+  .wa-cta {
+    background: linear-gradient(135deg, #128c4a 0%, #25d366 100%);
+    color: var(--color-neutral-white);
+    border-radius: var(--radius-xl);
+    padding: 2rem 1.5rem;
+    text-align: center;
+  }
+
+  .wa-cta h2,
+  .wa-cta h3 {
+    margin-top: 0;
+  }
+
+  .wa-cta .btn {
+    background-color: var(--color-neutral-white);
+    color: #128c4a;
+  }
+
+  .wa-cta .btn:hover {
+    background-color: var(--color-neutral-cream);
+  }
+
+  /* === Tombol WhatsApp mengapung === */
+  .floating-wa {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 90;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.1rem;
+    border-radius: var(--radius-full);
+    background-color: #25d366;
+    color: var(--color-neutral-white);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .floating-wa:hover {
+    background-color: #1da851;
+  }
+
+  /* === Peta === */
+  .map-embed {
+    width: 100%;
+    min-height: 320px;
+    border: 0;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    background-color: var(--color-neutral-cream);
+  }
+
+  /* === Daftar info (label + nilai) === */
+  .info-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .info-list li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .info-list .info-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    color: var(--color-brand-primary);
+  }
+
+  .info-list .info-value {
+    font-size: 0.95rem;
+    color: var(--color-neutral-charcoal);
+    word-break: break-word;
+  }
+
+  /* === Artikel === */
+  .article-cover {
+    width: 100%;
+    max-height: 460px;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+    margin-bottom: 1.5rem;
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    font-size: 0.875rem;
+    color: var(--color-neutral-gray-700);
+    margin-bottom: 1rem;
+  }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 1.5rem 0;
+    padding: 0;
+  }
+
+  .tag {
+    background-color: var(--color-neutral-cream);
+    color: var(--color-brand-secondary);
+    border-radius: var(--radius-full);
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .prose-narrow {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  /* === Galeri blok / fasilitas === */
+  .facility-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .facility-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .facility-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .facility-card {
+    background-color: var(--color-neutral-white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .facility-photo {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background-color: var(--color-neutral-cream);
+  }
+
+  .facility-body {
+    padding: 1rem 1.25rem 1.25rem;
+  }
+
+  .facility-name {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-brand-primary);
+    margin: 0 0 0.35rem 0;
+  }
+
+  .facility-desc {
+    font-size: 0.875rem;
+    color: var(--color-neutral-gray-700);
+    margin: 0;
+  }
+
+  /* === Daftar nilai / misi === */
+  .value-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .value-list li {
+    position: relative;
+    padding-left: 1.75rem;
+    line-height: 1.7;
+  }
+
+  .value-list li::before {
+    content: '✔';
+    position: absolute;
+    left: 0;
+    color: var(--color-brand-primary);
+    font-weight: 700;
+  }
+
+  /* === Pembatas section === */
+  .section-cream {
+    background: linear-gradient(180deg, var(--color-neutral-cream), var(--color-neutral-white));
+  }
+
+  .mt-block {
+    margin-top: 2.5rem;
+  }
+
+  .content-grid-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .content-grid-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .content-grid-cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+  }
+
+  .soft-placeholder {
+    margin: 0;
+    padding: 1rem 1.15rem;
+    border-left: 4px solid var(--color-brand-gold);
+    border-radius: var(--radius-md);
+    background: var(--color-neutral-cream);
+    color: var(--color-neutral-gray-700);
+    line-height: 1.65;
+  }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body :is(main, footer) :is(p, li, span, a, small, time, label, button, th, td):not(.calendar-day-dot) {
+  font-size: max(var(--font-size-readable), 1em) !important;
+}

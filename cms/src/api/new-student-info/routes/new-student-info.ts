@@ -1,0 +1,7 @@
+/**
+ * new-student-info router.
+ */
+
+import { factories } from '@strapi/strapi';
+
+export default factories.createCoreRouter('api::new-student-info.new-student-info');

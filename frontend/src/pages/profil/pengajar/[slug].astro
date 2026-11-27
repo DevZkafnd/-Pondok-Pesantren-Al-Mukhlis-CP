@@ -1,0 +1,30 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import PageHero from '@/components/PageHero.astro';
+import { getPengajarBySlug } from '@/lib/content';
+
+const teacher = Astro.params.slug ? getPengajarBySlug(Astro.params.slug) : null;
+if (!teacher) Astro.response.status = 404;
+---
+
+<BaseLayout title={teacher ? 'Profil Pengajar - Al-Mukhlis' : 'Profil tidak ditemukan'}>
+  <Header />
+  <main id="main-content">
+    <PageHero title="Profil Pengajar" description="Informasi profil pengajar Pondok Pesantren Al-Mukhlis." image="banner-profil.webp" />
+    <section class="section">
+      <div class="container profile-placeholder">
+        {teacher
+          ? <p class="soft-placeholder">Nama, peran, foto, dan profil pengajar belum dipublikasikan karena masih menunggu persetujuan yang bersangkutan.</p>
+          : <p class="soft-placeholder">Profil pengajar yang dicari tidak tersedia.</p>}
+        <a class="btn btn-outline" href="/profil">Kembali ke profil pesantren</a>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .profile-placeholder { display: grid; justify-items: start; gap: 1rem; }
+</style>

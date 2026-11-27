@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✅ Test Logo R2 - Public Domain</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            background: linear-gradient(135deg, #2E7D32 0%, #1B5E20 100%);
+            min-height: 100vh;
+        }
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        }
+        h1 { 
+            color: #2E7D32; 
+            margin-top: 0;
+            text-align: center;
+        }
+        .logo-container {
+            text-align: center;
+            margin: 2rem 0;
+            padding: 2rem;
+            background: #f5f5f5;
+            border-radius: 12px;
+        }
+        img {
+            max-width: 200px;
+            border: 4px solid #2E7D32;
+            border-radius: 50%;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .status {
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            font-weight: 600;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        .success { 
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            color: white; 
+        }
+        .error { 
+            background: linear-gradient(135deg, #f44336, #c62828);
+            color: white; 
+        }
+        .url-box {
+            background: #f5f5f5;
+            padding: 1rem;
+            border-radius: 8px;
+            word-break: break-all;
+            margin: 1rem 0;
+            font-size: 0.875rem;
+            border-left: 4px solid #2E7D32;
+            font-family: monospace;
+        }
+        .info {
+            background: #e3f2fd;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            border-left: 4px solid #1976D2;
+        }
+        button {
+            background: #2E7D32;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0.5rem;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #1B5E20;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .btn-group {
+            text-align: center;
+            margin: 2rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>✅ Test Logo dari R2 Public Domain</h1>
+
+        <div class="info">
+            <strong>📍 R2 Public URL:</strong><br>
+            <code>https://pub-8806b5e3126d46ac94f61fe0b71c31bd.r2.dev</code>
+        </div>
+
+        <div id="status" class="status" style="background: #ff9800; color: white;">
+            ⏳ Loading logo...
+        </div>
+
+        <div class="logo-container">
+            <h2 style="margin-top: 0;">Logo Pondok Pesantren Al-Mukhlis</h2>
+            <img 
+                id="logoImage"
+                src="https://pub-8806b5e3126d46ac94f61fe0b71c31bd.r2.dev/logo/logo%20pesantren%20al%20mukhlis.jpeg" 
+                alt="Logo Pesantren Al-Mukhlis"
+                onload="imageLoaded()"
+                onerror="imageFailed()"
+            />
+            <p id="imageInfo" style="color: #666; margin-top: 1rem;">Memuat gambar...</p>
+        </div>
+
+        <div class="url-box">
+            <strong>Full URL:</strong><br>
+            https://pub-8806b5e3126d46ac94f61fe0b71c31bd.r2.dev/logo/logo%20pesantren%20al%20mukhlis.jpeg
+        </div>
+
+        <div class="btn-group">
+            <button onclick="copyUrl()">📋 Copy URL</button>
+            <button onclick="openLogo()">🔗 Open Logo</button>
+            <button onclick="openFrontend()">🌐 Open Frontend</button>
+            <button onclick="location.reload()">🔄 Reload Test</button>
+        </div>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function imageLoaded() {
+            const status = document.getElementById('status');
+            const result = document.getElementById('result');
+            const info = document.getElementById('imageInfo');
+            
+            status.className = 'status success';
+            status.innerHTML = '✅ SUCCESS! Logo berhasil di-load dari R2!';
+            
+            info.innerHTML = '✓ Gambar loaded successfully';
+            
+            result.innerHTML = `
+                <div style="background: linear-gradient(135deg, #e8f5e9, #c8e6c9); padding: 1.5rem; border-radius: 12px; margin: 1rem 0;">
+                    <h2 style="color: #2E7D32; margin-top: 0;">🎉 Berhasil!</h2>
+                    <ul style="text-align: left;">
+                        <li>✅ R2 bucket public access sudah aktif</li>
+                        <li>✅ Logo berhasil di-load dari R2</li>
+                        <li>✅ Path file sudah benar</li>
+                        <li>✅ Frontend siap digunakan!</li>
+                    </ul>
+                    <p style="margin-bottom: 0;"><strong>🚀 Next:</strong> Buka frontend website di <a href="http://localhost:4321" target="_blank" style="color: #2E7D32; font-weight: 600;">http://localhost:4321</a></p>
+                    <p style="margin-top: 0.5rem; margin-bottom: 0;">Logo harus muncul di Header dan Footer!</p>
+                </div>
+            `;
+        }
+
+        function imageFailed() {
+            const status = document.getElementById('status');
+            const result = document.getElementById('result');
+            const info = document.getElementById('imageInfo');
+            
+            status.className = 'status error';
+            status.innerHTML = '❌ FAILED! Logo gagal di-load';
+            
+            info.innerHTML = '✗ Gagal memuat gambar';
+            
+            result.innerHTML = `
+                <div style="background: #ffebee; padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid #f44336;">
+                    <h3 style="color: #c62828; margin-top: 0;">❌ Logo Gagal Di-Load</h3>
+                    <p><strong>Kemungkinan masalah:</strong></p>
+                    <ol style="text-align: left;">
+                        <li>File tidak ada di path <code>logo/logo pesantren al mukhlis.jpeg</code></li>
+                        <li>Nama file typo atau case sensitive</li>
+                        <li>R2 bucket masih private (unlikely jika pub domain sudah ada)</li>
+                    </ol>
+                    <p><strong>Solusi:</strong></p>
+                    <p>1. Cek di Cloudflare Dashboard apakah file ada</p>
+                    <p>2. Pastikan nama file exact: <code>logo pesantren al mukhlis.jpeg</code></p>
+                    <p>3. Re-upload file jika perlu</p>
+                </div>
+            `;
+        }
+
+        function copyUrl() {
+            const url = 'https://pub-8806b5e3126d46ac94f61fe0b71c31bd.r2.dev/logo/logo%20pesantren%20al%20mukhlis.jpeg';
+            navigator.clipboard.writeText(url).then(() => {
+                alert('✅ URL copied to clipboard!');
+            });
+        }
+
+        function openLogo() {
+            window.open('https://pub-8806b5e3126d46ac94f61fe0b71c31bd.r2.dev/logo/logo%20pesantren%20al%20mukhlis.jpeg', '_blank');
+        }
+
+        function openFrontend() {
+            window.open('http://localhost:4321', '_blank');
+        }
+
+        // Auto test setelah 3 detik
+        setTimeout(() => {
+            const img = document.getElementById('logoImage');
+            if (!img.complete || img.naturalWidth === 0) {
+                imageFailed();
+            }
+        }, 3000);
+    </script>
+</body>
+</html>

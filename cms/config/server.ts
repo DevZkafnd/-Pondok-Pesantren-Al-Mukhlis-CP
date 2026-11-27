@@ -9,6 +9,12 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Server =>
   webhooks: {
     populateRelations: env.bool('WEBHOOKS_POPULATE_RELATIONS', false),
   },
+  // Disable cache in development
+  ...(env('NODE_ENV') === 'development' && {
+    cron: {
+      enabled: false,
+    },
+  }),
 });
 
 export default config;

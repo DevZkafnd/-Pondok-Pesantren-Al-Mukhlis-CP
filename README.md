@@ -29,7 +29,7 @@ Website ini dirancang hemat resource, mobile-first, dan ringan untuk akses denga
 
 ### Backend (CMS)
 - **Strapi** v5.61.1 - Headless CMS
-- **PostgreSQL** 17 (untuk production) / SQLite (untuk development)
+- **PostgreSQL** 17 (database production-ready)
 - **Node.js** v22.x (Active LTS)
 
 ## 📦 Prasyarat
@@ -38,11 +38,19 @@ Pastikan sudah terinstall:
 - **Node.js** v22.0.0 atau lebih baru (cek dengan `node --version`)
 - **npm** v6.0.0 atau lebih baru (cek dengan `npm --version`)
 - **Git** (untuk version control)
-- **Docker** & **Docker Compose** (opsional, jika ingin pakai PostgreSQL untuk development)
+- **PostgreSQL** 17 (untuk database CMS) - [Panduan Instalasi](docs/INSTALL_POSTGRESQL_WINDOWS.md)
 
-> **Catatan**: Saat ini setup menggunakan SQLite untuk database development, sehingga Docker tidak wajib. PostgreSQL via Docker hanya diperlukan jika ingin testing dengan database production.
+> **Catatan**: Proyek ini menggunakan PostgreSQL sebagai database production-ready sejak awal development. Anda perlu install PostgreSQL secara lokal di Windows (bukan Docker).
 
 ## 🚀 Cara Menjalankan (Quick Start)
+
+### Opsi 1: Menggunakan Script Otomatis (Mudah)
+
+Double-click file **`START_DEV.bat`** di folder root, lalu pilih:
+- Opsi 3: Jalankan CMS dan Frontend sekaligus
+- Opsi 4: Setup database (jika belum dibuat)
+
+### Opsi 2: Manual Step-by-Step
 
 ### 1. Clone Repository
 
@@ -52,17 +60,41 @@ git clone https://github.com/DevZkafnd/-Pondok-Pesantren-Al-Mukhlis-CP.git al-mu
 cd al-mukhlis-cp
 ```
 
-### 2. Setup Environment Variables
+### 2. Install PostgreSQL
 
+**PENTING**: Anda harus install PostgreSQL terlebih dahulu!
+
+📖 **Baca panduan lengkap**: [docs/INSTALL_POSTGRESQL_WINDOWS.md](docs/INSTALL_POSTGRESQL_WINDOWS.md)
+
+**Ringkasan**:
+1. Download PostgreSQL 17 dari: https://www.enterprisedb.com/downloads/postgres-postgresql-downloads
+2. Install dengan password default: `postgres`
+3. Buat database: `al_mukhlis_cms`
+
+**Atau jalankan script**:
 ```bash
-# Copy file .env.example ke .env
-copy .env.example .env
-
-# Edit .env dan sesuaikan nilai-nilai rahasia jika perlu
-# Untuk development lokal, nilai default sudah cukup
+scripts\setup-database.bat
 ```
 
-### 3. Install Dependencies
+### 3. Setup Environment Variables
+
+```bash
+# File .env sudah ada, pastikan konfigurasinya benar
+# Jika belum ada, copy dari .env.example
+copy .env.example .env
+```
+
+Edit file `cms\.env` dan pastikan kredensial PostgreSQL benar:
+```env
+DATABASE_CLIENT=postgres
+DATABASE_HOST=localhost
+DATABASE_PORT=5432
+DATABASE_NAME=al_mukhlis_cms
+DATABASE_USERNAME=postgres
+DATABASE_PASSWORD=postgres
+```
+
+### 4. Install Dependencies
 
 #### Frontend
 ```bash
@@ -76,7 +108,7 @@ cd ../cms
 npm install
 ```
 
-### 4. Jalankan CMS Strapi
+### 5. Jalankan CMS Strapi
 
 ```bash
 # Dari folder cms/
@@ -90,7 +122,7 @@ Strapi akan berjalan di: **http://localhost:1337**
 2. Buat akun admin pertama Anda
 3. Login ke dashboard Strapi
 
-### 5. Jalankan Frontend Astro
+### 6. Jalankan Frontend Astro
 
 Di terminal baru:
 
@@ -170,41 +202,31 @@ Detail lengkap ada di `docs/design-tokens.md`.
 | `npm run build` | Build admin panel |
 | `npm run strapi` | Jalankan Strapi CLI |
 
-## 🐳 PostgreSQL dengan Docker (Opsional)
+## 🐳 PostgreSQL Setup
 
-Jika ingin testing dengan PostgreSQL (database production):
+PostgreSQL diperlukan untuk menjalankan CMS Strapi. Proyek ini menggunakan PostgreSQL lokal (native Windows installation), bukan Docker.
 
-### 1. Pastikan Docker sudah berjalan
+### Install PostgreSQL
 
+Ikuti panduan lengkap di: **[docs/INSTALL_POSTGRESQL_WINDOWS.md](docs/INSTALL_POSTGRESQL_WINDOWS.md)**
+
+Atau gunakan script setup:
 ```bash
-docker --version
+scripts\setup-database.bat
 ```
 
-### 2. Jalankan PostgreSQL
+### Konfigurasi Database
 
-```bash
-# Dari folder root proyek
-docker compose up -d
-```
-
-PostgreSQL akan berjalan di port **5432**.
-
-### 3. Update .env di folder cms/
+Pastikan file `cms\.env` sudah dikonfigurasi dengan benar:
 
 ```env
 DATABASE_CLIENT=postgres
 DATABASE_HOST=localhost
 DATABASE_PORT=5432
 DATABASE_NAME=al_mukhlis_cms
-DATABASE_USERNAME=strapi
-DATABASE_PASSWORD=strapi_dev_password
-```
-
-### 4. Restart Strapi
-
-```bash
-cd cms
-npm run develop
+DATABASE_USERNAME=postgres
+DATABASE_PASSWORD=postgres
+DATABASE_SSL=false
 ```
 
 ## 📝 Konvensi Commit

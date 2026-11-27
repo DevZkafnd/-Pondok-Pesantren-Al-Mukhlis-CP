@@ -1,5 +1,7 @@
 ---
 import '@/styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import { getLogoUrl } from '@/lib/media';
 
 interface Props {
   title: string;
@@ -10,11 +12,22 @@ interface Props {
 const {
   title,
   description = 'Pondok Pesantren Al-Mukhlis - Panyaungan, Bandung. Lembaga pendidikan Islam yang menyelenggarakan program pendidikan agama dan umum.',
-  image = '/og-image.png',
+  image,
 } = Astro.props;
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL(image, Astro.site);
+// Default OG image dari logo
+const logoUrl = getLogoUrl();
+const finalImage = image || logoUrl;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'http://localhost:4321');
+// OG image harus full URL
+const ogImageUrl = finalImage.startsWith('http') ? finalImage : new URL(finalImage, Astro.site || 'http://localhost:4321').toString();
+
+// Logo lokal dipakai untuk metadata dan ikon situs.
+const faviconUrl = logoUrl;
+const appleTouchIconUrl = logoUrl;
+const icon192Url = logoUrl;
+const icon512Url = logoUrl;
 ---
 
 <!doctype html>
@@ -22,10 +35,10 @@ const ogImage = new URL(image, Astro.site);
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href={faviconUrl} />
+    <link rel="apple-touch-icon" sizes="180x180" href={appleTouchIconUrl} />
+    <link rel="icon" type="image/png" sizes="192x192" href={icon192Url} />
+    <link rel="icon" type="image/png" sizes="512x512" href={icon512Url} />
     <meta name="generator" content={Astro.generator} />
     <link rel="canonical" href={canonicalURL} />
     
@@ -39,7 +52,7 @@ const ogImage = new URL(image, Astro.site);
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:image" content={ogImageUrl} />
     <meta property="og:locale" content="id_ID" />
     
     <!-- Twitter -->
@@ -47,10 +60,13 @@ const ogImage = new URL(image, Astro.site);
     <meta property="twitter:url" content={canonicalURL} />
     <meta property="twitter:title" content={title} />
     <meta property="twitter:description" content={description} />
-    <meta property="twitter:image" content={ogImage} />
+    <meta property="twitter:image" content={ogImageUrl} />
     
     <!-- Sitemap -->
     <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <!-- Navigasi antar halaman tanpa reload penuh (instan, hemat waktu muat) -->
+    <ClientRouter />
   </head>
   <body>
     <a href="#main-content" class="skip-to-content">
@@ -58,5 +74,40 @@ const ogImage = new URL(image, Astro.site);
     </a>
     
     <slot />
+    <script>
+      import { animate, inView } from 'motion';
+
+      let stopRevealAnimations: (() => void) | undefined;
+
+      function initRevealAnimations() {
+        stopRevealAnimations?.();
+        stopRevealAnimations = undefined;
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        stopRevealAnimations = inView(
+          'main > section:not(.page-hero)',
+          (element) => {
+            const siblingIndex = Array.from(element.parentElement?.children ?? []).indexOf(element);
+            animate(
+              element,
+              { opacity: [0, 1], y: [16, 0] },
+              {
+                duration: 0.52,
+                delay: (siblingIndex % 3) * 0.06,
+                ease: [0.22, 1, 0.36, 1],
+              },
+            );
+          },
+          { margin: '0px 0px -32px 0px' },
+        );
+      }
+
+      document.addEventListener('astro:before-swap', () => {
+        stopRevealAnimations?.();
+        stopRevealAnimations = undefined;
+      });
+      document.addEventListener('astro:page-load', initRevealAnimations);
+    </script>
   </body>
 </html>

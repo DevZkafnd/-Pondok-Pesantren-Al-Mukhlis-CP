@@ -1,0 +1,18 @@
+{
+  "kind": "collectionType",
+  "collectionName": "daily_schedules",
+  "info": {
+    "singularName": "daily-schedule",
+    "pluralName": "daily-schedules",
+    "displayName": "Jadwal Harian",
+    "description": "Jadwal kegiatan harian santri (berurutan)"
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "startTime": { "type": "string", "required": true, "description": "Contoh: 03.45" },
+    "endTime": { "type": "string", "description": "Contoh: 04.30" },
+    "activity": { "type": "string", "required": true },
+    "sortOrder": { "type": "integer", "default": 0 }
+  }
+}

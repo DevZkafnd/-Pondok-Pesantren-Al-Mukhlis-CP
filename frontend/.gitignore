@@ -16,6 +16,10 @@ pnpm-debug.log*
 .env.production
 .env.local
 .env.*.local
+/.env
+
+# Local media copied from LOCAL_MEDIA_DIR (contains identifiable people)
+/public/media/
 
 # macOS-specific files
 .DS_Store

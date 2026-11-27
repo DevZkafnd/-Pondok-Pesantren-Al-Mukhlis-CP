@@ -1,0 +1,74 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import ContentCard from '@/components/ContentCard.astro';
+import PageHero from '@/components/PageHero.astro';
+import MediaImage from '@/components/MediaImage.astro';
+import ShareButtons from '@/components/ShareButtons.astro';
+import { getArtikelBySlug, getArtikelTerkait } from '@/lib/content';
+import { formatDate } from '@/lib/utils';
+
+const article = Astro.params.slug ? getArtikelBySlug(Astro.params.slug) : null;
+if (!article) Astro.response.status = 404;
+const related = article ? getArtikelTerkait(article, 3) : [];
+const pageUrl = new URL(Astro.url.pathname, Astro.site || Astro.url.origin).href;
+---
+
+<BaseLayout
+  title={article ? `${article.judul} - Agenda & Berita` : 'Artikel tidak ditemukan'}
+  description={article?.ringkasan || 'Artikel Pondok Pesantren Al-Mukhlis.'}
+>
+  <Header />
+  <main id="main-content">
+    {article ? (
+      <>
+        <PageHero title={article.judul} description={article.ringkasan} image="banner-agenda-berita.webp" eyebrow={`${article.kategori} · ${formatDate(article.tanggal)}`} />
+        <section class="section">
+          <div class="container article-layout">
+            <article class="article-body">
+              <MediaImage file={article.foto} className="article-cover" />
+              {article.contoh && <p class="notice">Konten ini berlabel <strong>Contoh</strong> dan bukan berita resmi.</p>}
+              {article.isi.map((paragraph) => <p>{paragraph}</p>)}
+              {article.penulis && <p class="article-author">Ditulis oleh {article.penulis}</p>}
+              <ShareButtons url={pageUrl} title={article.judul} />
+              <a class="link-arrow" href="/berita#artikel">← Kembali ke artikel</a>
+            </article>
+            {related.length > 0 && (
+              <aside class="related">
+                <h2>Artikel lainnya</h2>
+                <div class="related-list">
+                  {related.map((item) => (
+                    <ContentCard
+                      href={`/berita/${item.slug}`}
+                      title={item.judul}
+                      description={item.ringkasan}
+                      image={item.foto}
+                      meta={formatDate(item.tanggal)}
+                      example={item.contoh}
+                    />
+                  ))}
+                </div>
+              </aside>
+            )}
+          </div>
+        </section>
+      </>
+    ) : (
+      <section class="section"><div class="container soft-placeholder">Artikel yang dicari tidak ditemukan. <a href="/berita">Kembali ke Agenda &amp; Berita</a></div></section>
+    )}
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .article-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  @media (min-width: 1000px) { .article-layout { grid-template-columns: minmax(0, 2fr) minmax(16rem, 0.8fr); align-items: start; } }
+  .article-body { max-width: 54rem; }
+  .article-body > p { line-height: 1.85; font-size: 1.05rem; }
+  .article-cover { margin: 0 auto 1.5rem; }
+  .article-author { color: var(--color-neutral-gray-700); font-size: var(--font-size-readable) !important; }
+  .notice { padding: 1rem; border-left: 4px solid var(--color-brand-gold); border-radius: var(--radius-md); background: var(--color-neutral-cream); }
+  .related h2 { margin-top: 0; color: var(--color-brand-primary-dark); font-size: 1.2rem; }
+  .related-list { display: grid; gap: 1rem; }
+</style>
