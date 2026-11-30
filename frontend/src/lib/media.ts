@@ -100,7 +100,7 @@ export function getStrapiMediaUrl(media: any): string | null {
 
 function getStrapiUrl(path: string): string {
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
-  const baseUrl = import.meta.env.PUBLIC_STRAPI_URL.replace(/\/+$/, '');
+  const baseUrl = (import.meta.env.PUBLIC_STRAPI_URL || 'http://localhost:1337').replace(/\/+$/, '');
   return `${baseUrl}${cleanPath}`;
 }
 

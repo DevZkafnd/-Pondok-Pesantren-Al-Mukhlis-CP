@@ -5,10 +5,10 @@ import Footer from '@/components/Footer.astro';
 import PageHero from '@/components/PageHero.astro';
 import MediaImage from '@/components/MediaImage.astro';
 import ShareButtons from '@/components/ShareButtons.astro';
-import { getAgendaBySlug, getKontak } from '@/lib/content';
+import { getEventBySlugForPage, getKontak } from '@/lib/content';
 import { formatDate, formatDayName } from '@/lib/utils';
 
-const event = Astro.params.slug ? getAgendaBySlug(Astro.params.slug) : null;
+const event = Astro.params.slug ? await getEventBySlugForPage(Astro.params.slug) : null;
 if (!event) Astro.response.status = 404;
 const contact = getKontak();
 const locationQuery = event?.tempat || contact.peta_query;

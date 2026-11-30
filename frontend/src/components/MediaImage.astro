@@ -9,17 +9,20 @@ interface Props {
 
 const { file, className = '', eager = false } = Astro.props;
 const media = getMedia(file);
+const remoteUrl = typeof file === 'string' && /^https?:\/\//i.test(file) ? file : null;
+const imageUrl = remoteUrl || media.url;
+const alt = remoteUrl ? 'Foto dari CMS' : media.alt;
 const width = media.width ?? 640;
 const height = media.height ?? 480;
 const sizing = `--media-max-width:${width}px;aspect-ratio:${width}/${height};`;
 ---
 
 {
-  media.url ? (
+  imageUrl ? (
     <img
       class:list={['media-image', className]}
-      src={media.url}
-      alt={media.alt}
+      src={imageUrl}
+      alt={alt}
       width={media.width ?? undefined}
       height={media.height ?? undefined}
       loading={eager ? 'eager' : 'lazy'}

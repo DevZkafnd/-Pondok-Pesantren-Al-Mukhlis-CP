@@ -21,6 +21,7 @@ type QueryValue = string | number | boolean | undefined;
 export interface StrapiMedia {
   id: number;
   url: string;
+  name?: string;
   alternativeText?: string | null;
   caption?: string | null;
   mime?: string;
@@ -36,6 +37,8 @@ export interface StrapiList<T> {
 export interface StrapiSingle<T> {
   data: T | null;
 }
+
+export type StrapiLookup<T> = { success: true; data: T | null } | { success: false; data: null };
 
 /**
  * Request dasar ke Strapi.
@@ -91,14 +94,26 @@ export async function getPreviewDocument(uid: string, documentId: string, secret
   }
 }
 
-async function list<T>(endpoint: string, query: Record<string, QueryValue> = {}): Promise<T[]> {
+async function listResult<T>(endpoint: string, query: Record<string, QueryValue> = {}): Promise<T[] | null> {
   const result = await strapiGet<StrapiList<T>>(endpoint, query);
-  return result?.data ?? [];
+  if (!result || !Array.isArray(result.data)) return null;
+  return result.data;
+}
+
+async function list<T>(endpoint: string, query: Record<string, QueryValue> = {}): Promise<T[]> {
+  return (await listResult<T>(endpoint, query)) ?? [];
 }
 
 async function single<T>(endpoint: string, query: Record<string, QueryValue> = {}): Promise<T | null> {
   const result = await strapiGet<StrapiSingle<T>>(endpoint, query);
   return result?.data ?? null;
+}
+
+async function lookup<T>(endpoint: string, query: Record<string, QueryValue>): Promise<StrapiLookup<T>> {
+  const rows = await listResult<T>(endpoint, query);
+  return rows === null
+    ? { success: false, data: null }
+    : { success: true, data: rows[0] ?? null };
 }
 
 /* ------------------------------------------------------------------ */
@@ -229,8 +244,8 @@ export function getHighlights(limit = 5): Promise<Announcement[]> {
   });
 }
 
-export function getAnnouncements(limit = 20, page = 1): Promise<Announcement[]> {
-  return list<Announcement>('/announcements', {
+export function getAnnouncements(limit = 20, page = 1): Promise<Announcement[] | null> {
+  return listResult<Announcement>('/announcements', {
     ...ANNOUNCEMENT_POPULATE,
     'sort[0]': 'date:desc',
     'pagination[pageSize]': limit,
@@ -239,11 +254,15 @@ export function getAnnouncements(limit = 20, page = 1): Promise<Announcement[]> 
 }
 
 export function getAnnouncementBySlug(slug: string): Promise<Announcement | null> {
-  return list<Announcement>('/announcements', {
+  return getAnnouncementBySlugResult(slug).then((result) => result.data);
+}
+
+export function getAnnouncementBySlugResult(slug: string): Promise<StrapiLookup<Announcement>> {
+  return lookup<Announcement>('/announcements', {
     ...ANNOUNCEMENT_POPULATE,
     'filters[slug][$eq]': slug,
     'pagination[pageSize]': 1,
-  }).then((rows) => rows[0] ?? null);
+  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -262,8 +281,8 @@ export function getUpcomingEvents(limit = 3): Promise<EventItem[]> {
   });
 }
 
-export function getEvents(limit = 100): Promise<EventItem[]> {
-  return list<EventItem>('/events', {
+export function getEvents(limit = 100): Promise<EventItem[] | null> {
+  return listResult<EventItem>('/events', {
     ...EVENT_POPULATE,
     'sort[0]': 'startDate:asc',
     'pagination[pageSize]': limit,
@@ -271,11 +290,15 @@ export function getEvents(limit = 100): Promise<EventItem[]> {
 }
 
 export function getEventBySlug(slug: string): Promise<EventItem | null> {
-  return list<EventItem>('/events', {
+  return getEventBySlugResult(slug).then((result) => result.data);
+}
+
+export function getEventBySlugResult(slug: string): Promise<StrapiLookup<EventItem>> {
+  return lookup<EventItem>('/events', {
     ...EVENT_POPULATE,
     'filters[slug][$eq]': slug,
     'pagination[pageSize]': 1,
-  }).then((rows) => rows[0] ?? null);
+  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -287,8 +310,8 @@ const ARTICLE_POPULATE: Record<string, QueryValue> = {
   'populate[category]': 'true',
 };
 
-export function getArticles(limit = 12, page = 1): Promise<Article[]> {
-  return list<Article>('/articles', {
+export function getArticles(limit = 12, page = 1): Promise<Article[] | null> {
+  return listResult<Article>('/articles', {
     ...ARTICLE_POPULATE,
     'sort[0]': 'publishedAt:desc',
     'pagination[pageSize]': limit,
@@ -297,11 +320,15 @@ export function getArticles(limit = 12, page = 1): Promise<Article[]> {
 }
 
 export function getArticleBySlug(slug: string): Promise<Article | null> {
-  return list<Article>('/articles', {
+  return getArticleBySlugResult(slug).then((result) => result.data);
+}
+
+export function getArticleBySlugResult(slug: string): Promise<StrapiLookup<Article>> {
+  return lookup<Article>('/articles', {
     ...ARTICLE_POPULATE,
     'filters[slug][$eq]': slug,
     'pagination[pageSize]': 1,
-  }).then((rows) => rows[0] ?? null);
+  });
 }
 
 export function getRelatedArticles(tags: string | null | undefined, excludeSlug: string, limit = 3): Promise<Article[]> {

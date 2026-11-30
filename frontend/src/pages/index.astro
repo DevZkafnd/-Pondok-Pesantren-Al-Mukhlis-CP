@@ -5,31 +5,38 @@ import Footer from '@/components/Footer.astro';
 import ContentCard from '@/components/ContentCard.astro';
 import PageHero from '@/components/PageHero.astro';
 import {
-  getAgenda,
-  getArtikel,
+  getAnnouncementsForPage,
+  getArticlesForPage,
+  getEventsForPage,
   getKontak,
-  getPengumuman,
   getProfil,
   getProgram,
   getSantriBaru,
   getSitus,
   slugify,
-  getUpcomingAgenda,
 } from '@/lib/content';
-import { excerpt, formatDate } from '@/lib/utils';
+import { excerpt, formatDate, todayIso } from '@/lib/utils';
 
 const site = getSitus();
 const profile = getProfil();
 const program = getProgram();
 const contact = getKontak();
-const latestArticles = getArtikel().sort((a, b) => b.tanggal.localeCompare(a.tanggal)).slice(0, 3);
-const upcoming = getUpcomingAgenda(3);
-const announcement = getPengumuman().find((item) => item.sorotan) ?? getPengumuman()[0];
+const [articleItems, eventItems, announcementItems] = await Promise.all([
+  getArticlesForPage(3),
+  getEventsForPage(),
+  getAnnouncementsForPage(),
+]);
+const latestArticles = articleItems.sort((a, b) => b.tanggal.localeCompare(a.tanggal)).slice(0, 3);
+const upcoming = eventItems
+  .filter((item) => item.tanggal >= todayIso())
+  .sort((a, b) => a.tanggal.localeCompare(b.tanggal))
+  .slice(0, 3);
+const announcement = announcementItems.find((item) => item.sorotan) ?? announcementItems[0];
 const admissions = getSantriBaru();
 const featuredPrograms = program.ekstrakurikuler.filter((item) =>
   ['Panahan', 'Berkuda', 'Tahfidzul Qur\'an', 'Komputer IT'].includes(item.nama),
 );
-const agendaCount = getAgenda().length;
+const agendaCount = eventItems.length;
 ---
 
 <BaseLayout title={`${site.nama} - ${site.slogan}`} description={profile.sambutan}>

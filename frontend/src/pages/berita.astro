@@ -6,14 +6,25 @@ import Calendar from '@/components/Calendar.astro';
 import ContentCard from '@/components/ContentCard.astro';
 import PageHero from '@/components/PageHero.astro';
 import PhotoGallery from '@/components/PhotoGallery.astro';
-import { getAgenda, getArtikel, getFasilitas, getPengumuman, getProgram, getSitus } from '@/lib/content';
+import {
+  getAnnouncementsForPage,
+  getArticlesForPage,
+  getEventsForPage,
+  getFasilitas,
+  getProgram,
+  getSitus,
+} from '@/lib/content';
 import { formatDate, todayIso } from '@/lib/utils';
 
 const site = getSitus();
-const announcements = getPengumuman().sort((a, b) => b.tanggal.localeCompare(a.tanggal));
-const events = getAgenda();
+const [announcementItems, events, articleItems] = await Promise.all([
+  getAnnouncementsForPage(),
+  getEventsForPage(),
+  getArticlesForPage(100),
+]);
+const announcements = announcementItems.sort((a, b) => b.tanggal.localeCompare(a.tanggal));
 const upcoming = events.filter((event) => event.tanggal >= todayIso()).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
-const articles = getArtikel().sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+const articles = articleItems.sort((a, b) => b.tanggal.localeCompare(a.tanggal));
 const program = getProgram();
 const facilities = getFasilitas();
 const galleryPhotos = [...new Set([
@@ -25,7 +36,7 @@ const galleryPhotos = [...new Set([
 ])];
 ---
 
-<BaseLayout title={`Agenda & Berita - ${site.nama}`} description="Pengumuman, agenda, artikel, dan galeri foto dari sumber konten lokal Pondok Pesantren Al-Mukhlis.">
+<BaseLayout title={`Agenda & Berita - ${site.nama}`} description="Pengumuman, agenda, artikel, dan galeri foto Pondok Pesantren Al-Mukhlis.">
   <Header />
   <main id="main-content">
     <PageHero title="Agenda & Berita" description="Pengumuman, agenda kegiatan, artikel, dan dokumentasi pesantren." image="banner-agenda-berita.webp" />
