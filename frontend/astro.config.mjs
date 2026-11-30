@@ -9,7 +9,7 @@ export default defineConfig({
   output: 'server',
   adapter: node({ mode: 'standalone' }),
   integrations: [tailwind({ applyBaseStyles: false })],
-  site: 'https://almukhlis.ac.id',
+  site: process.env.PUBLIC_SITE_URL || 'https://ponpesalmukhlis.id',
   // Prefetch halaman saat tautan di-hover/dilihat, supaya perpindahan halaman
   // dari navbar terasa instan (dipakai bersama <ClientRouter /> di BaseLayout).
   prefetch: {

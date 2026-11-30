@@ -76,12 +76,12 @@ Expected output:
 
 **Konfigurasi di `cms/.env`**:
 ```env
-R2_ACCESS_KEY_ID=4ff69a01c357661892af7d85b9b6f49e
-R2_SECRET_ACCESS_KEY=20e4a0ac59a3cf3fd91722dbc1ec3fb8b92bd54cf3fc01c6a87ff0463a8cb754
+R2_ACCESS_KEY_ID=replace-with-a-new-r2-access-key-id
+R2_SECRET_ACCESS_KEY=replace-with-a-new-r2-secret-access-key
 R2_BUCKET=al-mukhlis-media-dev
-R2_ENDPOINT=https://ac89b4d2ab24492e17a0cb7ee1cdac5f.r2.cloudflarestorage.com
+R2_ENDPOINT=https://your-account-id.r2.cloudflarestorage.com
 R2_REGION=auto
-R2_PUBLIC_URL=https://pub-8806b5e3126d46ac94f61fe0b71c31bd.r2.dev
+R2_PUBLIC_URL=https://your-public-bucket-domain
 ```
 
 **Plugin Upload**: `@strapi/provider-upload-aws-s3@^5.62.0` ✅ Installed

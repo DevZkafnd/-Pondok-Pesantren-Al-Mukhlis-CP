@@ -24,6 +24,7 @@ const mediaByName = new Map(
 const hideHighRiskMedia =
   import.meta.env.PROD ||
   import.meta.env.PUBLIC_HIDE_HIGH_RISK_MEDIA === 'true';
+const publicR2Url = import.meta.env.PUBLIC_R2_URL?.replace(/\/+$/, '');
 
 export function getMedia(fileName: string | null | undefined): MediaAsset {
   const media = fileName ? mediaByName.get(fileName) : undefined;
@@ -40,8 +41,13 @@ export function getMedia(fileName: string | null | undefined): MediaAsset {
   const hidden = hideHighRiskMedia && media.risiko_izin === 'tinggi';
   const extension = media.file.slice(media.file.lastIndexOf('.'));
   const encodedKey = media.object_key.split('/').map(encodeURIComponent).join('/');
+  const url = publicR2Url
+    ? `${publicR2Url}/${encodedKey}${extension}`
+    : media.available
+      ? `/media/${encodedKey}${extension}`
+      : null;
   return {
-    url: media.available && !hidden ? `/media/${encodedKey}${extension}` : null,
+    url: !hidden ? url : null,
     alt: media.alt_text,
     width: media.lebar,
     height: media.tinggi,

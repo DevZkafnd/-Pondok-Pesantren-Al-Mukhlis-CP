@@ -5,10 +5,10 @@ Website informasi dan edukasi untuk Pondok Pesantren Al-Mukhlis, Panyaungan, Ban
 ## 📋 Ringkasan Proyek
 
 Website ini terdiri dari:
-- **Frontend**: Astro (static site) dengan Tailwind CSS
+- **Frontend**: Astro (SSR Node.js) dengan Tailwind CSS
 - **CMS**: Strapi headless CMS dengan TypeScript
 - **Database**: SQLite untuk development lokal (PostgreSQL untuk production)
-- **Target Deployment**: Frontend di Cloudflare Pages, CMS di VPS dengan RAM 2GB
+- **Target Deployment**: PostgreSQL, CMS, dan frontend di VPS dengan Docker Compose
 
 Website ini dirancang hemat resource, mobile-first, dan ringan untuk akses dengan sinyal mobile biasa.
 
@@ -34,13 +34,47 @@ Website ini dirancang hemat resource, mobile-first, dan ringan untuk akses denga
 
 ## 📦 Prasyarat
 
-Pastikan sudah terinstall:
+Untuk development lokal, pastikan sudah terinstall:
 - **Node.js** v22.0.0 atau lebih baru (cek dengan `node --version`)
 - **npm** v6.0.0 atau lebih baru (cek dengan `npm --version`)
 - **Git** (untuk version control)
 - **PostgreSQL** 17 (untuk database CMS) - [Panduan Instalasi](docs/INSTALL_POSTGRESQL_WINDOWS.md)
 
-> **Catatan**: Proyek ini menggunakan PostgreSQL sebagai database production-ready sejak awal development. Anda perlu install PostgreSQL secara lokal di Windows (bukan Docker).
+> **Catatan**: PostgreSQL perlu di-install lokal hanya jika menjalankan CMS tanpa Docker. Deployment VPS menyediakan PostgreSQL melalui Compose.
+
+## 🚀 Deployment VPS dengan Docker Compose
+
+Stack Docker menjalankan PostgreSQL, Strapi CMS, frontend Astro, dan Caddy sebagai
+reverse proxy HTTPS. PostgreSQL, CMS, dan frontend hanya dapat diakses dalam jaringan
+internal Docker; hanya port 80/443 Caddy yang dipublikasikan.
+
+1. Clone repository di VPS dan masuk ke folder proyek.
+2. Salin `.env.example` menjadi `.env`, lalu isi password database, secret Strapi
+   baru, email ACME Anda, URL publik R2, dan kredensial R2 baru yang hanya memiliki
+   akses ke bucket ini. Jangan commit atau mengirim `.env`.
+3. Pastikan object media yang tercantum di
+   `frontend/src/data/media-manifest.json` sudah tersedia di bucket R2. Frontend
+   Docker memakai URL publik R2 untuk media itu; konten halaman tetap berasal dari
+   `docs/content-source/konten-seed.json`. Upload baru melalui CMS disimpan di R2.
+4. Di pengelola DNS domain, buat record `A` untuk domain situs dan subdomain CMS
+   menuju IPv4 VPS. Pastikan firewall VPS/provider mengizinkan koneksi masuk TCP 80
+   dan 443. Jika menambahkan record `AAAA`, pastikan IPv6 VPS benar-benar aktif.
+5. Jalankan:
+
+   ```sh
+   docker compose up -d --build
+   docker compose ps
+   ```
+
+6. Caddy otomatis mendapatkan dan memperbarui sertifikat HTTPS untuk `SITE_DOMAIN`
+   dan `CMS_DOMAIN`; cron Certbot terpisah tidak dibutuhkan. Situs tersedia di
+   `https://SITE_DOMAIN` dan dashboard CMS di `https://CMS_DOMAIN/admin`.
+
+Buat/rotasi key R2 di Cloudflare sebelum deployment: nilai R2 yang pernah tertulis
+di dokumentasi Git harus dianggap bocor, meskipun sudah dihapus dari file saat ini.
+Gunakan key terbatas pada bucket yang dipakai. `R2_ENDPOINT` adalah endpoint API
+account R2, sedangkan `R2_PUBLIC_URL` harus berupa domain publik/custom domain bucket
+yang dapat dibaca browser.
 
 ## 🚀 Cara Menjalankan (Quick Start)
 

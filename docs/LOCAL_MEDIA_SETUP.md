@@ -16,6 +16,16 @@
 - Build produksi selalu menyembunyikan foto berisiko tinggi dari halaman dan tidak menyalinnya ke folder publik. Foto yang disembunyikan tampil sebagai placeholder, bukan tautan gambar langsung.
 - Verifikasi dan dapatkan persetujuan sebelum mengubah klasifikasi risiko foto.
 
+## Deployment Docker dan R2
+
+- Docker produksi tidak memerlukan folder `aset-terpilih` saat build. Frontend memakai
+  `PUBLIC_R2_URL` untuk membentuk URL bagi object key dalam manifest; object tersebut
+  harus sudah diunggah ke bucket R2.
+- Konten halaman tetap dibaca dari `docs/content-source/konten-seed.json`; integrasi
+  konten CMS ke frontend belum aktif.
+- Upload baru melalui Strapi CMS disimpan langsung ke R2 ketika Compose dijalankan
+  dengan kredensial R2 pada file `.env`.
+
 ## Hubungan dengan CMS
 
 - Aset yang dipilih di `aset-terpilih` adalah file statis dan tidak muncul otomatis di Media Library CMS.
