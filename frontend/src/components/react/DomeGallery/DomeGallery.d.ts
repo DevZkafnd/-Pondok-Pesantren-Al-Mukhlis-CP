@@ -1,4 +1,4 @@
-export type DomeGalleryImage = string | { src: string; alt?: string; full?: string };
+export type DomeGalleryImage = string | { src: string; alt?: string; full?: string; thumb?: string };
 
 export interface DomeGalleryProps {
   images: DomeGalleryImage[];

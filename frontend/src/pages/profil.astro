@@ -5,6 +5,7 @@ import Footer from '@/components/Footer.astro';
 import ContentCard from '@/components/ContentCard.astro';
 import PageHero from '@/components/PageHero.astro';
 import { getFasilitas, getProfil, getPimpinan, getSitus } from '@/lib/content';
+import { getMedia } from '@/lib/media';
 
 const [site, profile, facility, leader] = await Promise.all([
   getSitus(),
@@ -16,6 +17,20 @@ const facilityGroups = [
   ...facility.kelompok.filter((group) => group.foto.length > 0),
   ...facility.kelompok.filter((group) => group.foto.length === 0),
 ];
+const facilityCards = facilityGroups.flatMap((group) => {
+  const photos: Array<string | null> = group.foto.length > 0 ? group.foto : [null];
+  return photos.map((photo, index) => {
+    const photoName = photo?.split(/[?#]/, 1)[0].split('/').pop();
+    return {
+      group,
+      photo,
+      title: group.foto.length > 1 && photoName ? getMedia(photoName).alt : group.nama,
+      badge: group.foto.length > 0 && (group.foto.length === 1 || index === 0)
+        ? `${group.foto.length} foto`
+        : undefined,
+    };
+  });
+});
 ---
 
 <BaseLayout title={`Profil Pesantren - ${site.nama}`} description={profile.sambutan}>
@@ -71,13 +86,13 @@ const facilityGroups = [
           <p class="section-subtitle">{facility.catatan}</p>
         </div>
         <div class="content-grid-cards">
-          {facilityGroups.map((group) => (
+          {facilityCards.map(({ group, photo, title, badge }) => (
             <ContentCard
               href="/profil/fasilitas"
-              title={group.nama}
+              title={title}
               description={`${group.item.length} sarana dalam kelompok ${group.nama.toLowerCase()}.`}
-              image={group.foto[0]}
-              badge={group.foto.length > 0 ? `${group.foto.length} foto` : undefined}
+              image={photo}
+              badge={badge}
             />
           ))}
         </div>

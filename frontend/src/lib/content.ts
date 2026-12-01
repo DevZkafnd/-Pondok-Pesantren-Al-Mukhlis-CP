@@ -111,6 +111,11 @@ function paragraphsFromRichText(value?: string | null): string[] {
     .filter(Boolean);
 }
 
+function mediaFileName(value: string): string {
+  const pathname = value.split(/[?#]/, 1)[0];
+  return decodeURIComponent(pathname.slice(pathname.lastIndexOf('/') + 1));
+}
+
 function mapDailySchedule(item: { startTime: string; endTime?: string | null; activity: string }) {
   const start = item.startTime.slice(0, 5);
   const end = item.endTime?.slice(0, 5);
@@ -217,16 +222,28 @@ export async function getFasilitas(): Promise<Widen<ContentSeed['fasilitas']>> {
     return seed.fasilitas;
   }
 
-  return {
-    ...seed.fasilitas,
-    kelompok: facilities
-      .filter((facility) => facility.name?.trim())
-      .map((facility) => ({
+  const cmsGroups = facilities
+    .filter((facility) => facility.name?.trim())
+    .map((facility) => {
+      const photo = getStrapiMediaUrl(facility.photo);
+      return {
         slug: slugify(facility.name),
         nama: facility.name,
         item: facility.description ? paragraphsFromRichText(facility.description) : [facility.name],
-        foto: [getStrapiMediaUrl(facility.photo)].filter((url): url is string => Boolean(url)),
-      })),
+        foto: photo ? [photo] : [],
+      };
+    });
+  const cmsPhotoFiles = new Set(cmsGroups.flatMap((group) => group.foto.map(mediaFileName)));
+  const seedPhotoGroups = seed.fasilitas.kelompok
+    .map((group) => ({
+      ...group,
+      foto: group.foto.filter((file) => !cmsPhotoFiles.has(mediaFileName(file))),
+    }))
+    .filter((group) => group.foto.length > 0);
+
+  return {
+    ...seed.fasilitas,
+    kelompok: [...cmsGroups, ...seedPhotoGroups],
   };
 }
 

@@ -9,6 +9,12 @@ import mediaManifest from '@/data/media-manifest.json';
 
 const site = await getSitus();
 const galleryHero = getMedia('banner-agenda-berita.webp');
+const thumbnailFiles = new Set([
+  'kuliah-umum.webp',
+  'panahan-01.webp',
+  'pramuka-01.webp',
+  'upacara-lapangan.webp',
+]);
 const galleryFiles = mediaManifest
   .filter((item) => /^(kegiatan|fasilitas)\//.test(item.object_key))
   .map((item) => item.file);
@@ -19,6 +25,7 @@ const galleryImages = galleryFiles.flatMap((file) => {
   return [{
     src: media.url,
     full: media.url,
+    thumb: thumbnailFiles.has(file) ? media.url.replace(/\/([^/]+)$/, '/thumb/$1') : undefined,
     alt: media.alt,
     file,
     width: media.width ?? 360,
@@ -69,7 +76,7 @@ const galleryImages = galleryFiles.flatMap((file) => {
         <div class="dome-frame dome-only" role="region" aria-label="Galeri foto interaktif">
           <DomeGalleryLoader
             client:visible
-            images={galleryImages.map(({ src, full, alt }) => ({ src, full, alt }))}
+            images={galleryImages.map(({ src, full, thumb, alt }) => ({ src, full, thumb, alt }))}
           />
         </div>
 

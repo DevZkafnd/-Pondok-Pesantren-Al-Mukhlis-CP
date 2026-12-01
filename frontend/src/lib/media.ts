@@ -93,10 +93,9 @@ export function getStrapiMediaUrl(media: StrapiMediaReference | string | null | 
   const publicBase = (import.meta.env.CMS_PUBLIC_URL || publicR2Url).replace(/\/+$/, '');
   try {
     const parsedUrl = new URL(mediaUrl, `${publicBase}/`);
-    const fileName = typeof media === 'string'
-      ? parsedUrl.pathname.split('/').pop()
-      : media.name || parsedUrl.pathname.split('/').pop();
-    const manifestEntry = fileName ? mediaByName.get(decodeURIComponent(fileName)) : undefined;
+    const urlFileName = decodeURIComponent(parsedUrl.pathname.split('/').pop() || '');
+    const manifestEntry = mediaByName.get(urlFileName)
+      || (typeof media === 'string' || !media.name ? undefined : mediaByName.get(media.name));
     if (manifestEntry?.risiko_izin === 'tinggi' && hideHighRiskMedia) return null;
     if (manifestEntry) return getMedia(manifestEntry.file).url;
     return new URL(parsedUrl.pathname, `${publicBase}/`).toString();
