@@ -7,9 +7,11 @@ import MediaImage from '@/components/MediaImage.astro';
 import { getKontak, getSantriBaru, getSitus } from '@/lib/content';
 import { waLink } from '@/lib/utils';
 
-const site = getSitus();
-const contact = getKontak();
-const admissions = getSantriBaru();
+const [site, contact, admissions] = await Promise.all([
+  getSitus(),
+  getKontak(),
+  getSantriBaru(),
+]);
 const message = `Assalamu'alaikum, saya ingin bertanya mengenai pendaftaran santri baru tahun ajaran ${admissions.tahun_ajaran}.`;
 const whatsappHref = waLink(contact.whatsapp, message);
 ---

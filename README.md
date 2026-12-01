@@ -5,7 +5,7 @@ Website informasi dan edukasi untuk Pondok Pesantren Al-Mukhlis, Panyaungan, Ban
 ## 📋 Ringkasan Proyek
 
 Website ini terdiri dari:
-- **Frontend**: Astro (SSR Node.js) dengan Tailwind CSS
+- **Frontend**: Astro static build dengan Tailwind CSS, disajikan dari container frontend
 - **CMS**: Strapi headless CMS dengan TypeScript
 - **Database**: SQLite untuk development lokal (PostgreSQL untuk production)
 - **Target Deployment**: PostgreSQL, CMS, dan frontend di VPS dengan Docker Compose
@@ -52,23 +52,47 @@ internal Docker; hanya port 80/443 Caddy yang dipublikasikan.
 2. Salin `.env.example` menjadi `.env`, lalu isi password database, secret Strapi
    baru, email ACME Anda, URL publik R2, dan kredensial R2 baru yang hanya memiliki
    akses ke bucket ini. Jangan commit atau mengirim `.env`.
-3. Pastikan object media yang tercantum di
-   `frontend/src/data/media-manifest.json` sudah tersedia di bucket R2. Frontend
-   Docker memakai URL publik R2 untuk media itu; konten halaman tetap berasal dari
-   `docs/content-source/konten-seed.json`. Upload baru melalui CMS disimpan di R2.
-4. Di pengelola DNS domain, buat record `A` untuk domain situs dan subdomain CMS
+3. Pastikan semua object di
+   `frontend/src/data/media-manifest.json` tersedia di bucket R2. Gambar frontend
+   memakai domain publik `https://media.ponpesalmukhlis.id`; tidak ada salinan foto
+   yang dibangun ke dalam frontend.
+4. Frontend mengambil konten Strapi saat image dibangun dengan
+   `PUBLIC_STRAPI_URL` (default jaringan Docker: `http://cms:1337`). Jika CMS kosong
+   atau tidak dapat dijangkau selama build, konten seed di
+   `docs/content-source/konten-seed.json` dipakai dan peringatan dicetak di log.
+   `CMS_PUBLIC_URL` mengatur host publik media Strapi; `PUBLIC_CMS_URL` hanya perlu
+   diisi dengan origin HTTPS Strapi yang dapat diakses browser jika pratinjau draft
+   client-side ingin digunakan.
+5. Di pengelola DNS domain, buat record `A` untuk domain situs dan subdomain CMS
    menuju IPv4 VPS. Pastikan firewall VPS/provider mengizinkan koneksi masuk TCP 80
    dan 443. Jika menambahkan record `AAAA`, pastikan IPv6 VPS benar-benar aktif.
-5. Jalankan:
+6. Jalankan:
 
    ```sh
    docker compose up -d --build
    docker compose ps
    ```
 
-6. Caddy otomatis mendapatkan dan memperbarui sertifikat HTTPS untuk `SITE_DOMAIN`
+7. Caddy otomatis mendapatkan dan memperbarui sertifikat HTTPS untuk `SITE_DOMAIN`
    dan `CMS_DOMAIN`; cron Certbot terpisah tidak dibutuhkan. Situs tersedia di
    `https://SITE_DOMAIN` dan dashboard CMS di `https://CMS_DOMAIN/admin`.
+
+### Memperbarui frontend setelah `git pull`
+
+Jalankan dari folder repository di VPS. `git pull` hanya memperbarui source code;
+container frontend perlu dibangun ulang agar halaman statis dan perubahan komponen
+terpasang. Build mengambil konten CMS terbaru bila CMS dapat dijangkau:
+
+```sh
+git pull --ff-only
+docker compose up -d --build frontend
+docker compose ps frontend
+docker compose logs --tail=100 frontend
+```
+
+Jika perubahan juga menyentuh `cms/` atau `docker-compose.yml`, bangun ulang
+service yang terdampak atau seluruh stack dengan `docker compose up -d --build`.
+Pastikan perubahan lokal di VPS sudah disimpan sebelum melakukan `git pull`.
 
 Buat/rotasi key R2 di Cloudflare sebelum deployment: nilai R2 yang pernah tertulis
 di dokumentasi Git harus dianggap bocor, meskipun sudah dihapus dari file saat ini.
@@ -363,19 +387,12 @@ npm run build
 - Gunakan password kuat untuk database dan akun Strapi admin
 - Untuk production, aktifkan HTTPS
 
-## 🚢 Deployment (Tahap Selanjutnya)
+## 🚢 Deployment
 
-Deployment **BELUM** dilakukan pada fase setup ini. Deployment akan dilakukan setelah:
-1. Content types di Strapi sudah dibuat
-2. Konten sudah diisi oleh pengelola pesantren
-3. Logo sudah dioptimasi dan gambar sudah siap
-4. Testing lengkap sudah dilakukan
-
-Target deployment:
-- **Frontend**: Cloudflare Pages (static hosting)
-- **CMS**: VPS dengan RAM 2GB (Ubuntu/Debian)
-- **Database**: PostgreSQL di VPS yang sama
-- **Media**: Cloudflare R2 (object storage)
+Deployment production menggunakan Docker Compose pada VPS Ubuntu: Caddy sebagai
+reverse proxy, frontend Astro statis, Strapi, dan PostgreSQL. Perubahan frontend
+diterapkan melalui commit lalu `git pull` dan build ulang service frontend; jangan
+mengedit source langsung di VPS.
 
 ## 👥 Kontributor
 

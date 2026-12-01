@@ -6,10 +6,12 @@ import ContentCard from '@/components/ContentCard.astro';
 import PageHero from '@/components/PageHero.astro';
 import { getFasilitas, getProfil, getPimpinan, getSitus } from '@/lib/content';
 
-const site = getSitus();
-const profile = getProfil();
-const facility = getFasilitas();
-const leader = getPimpinan();
+const [site, profile, facility, leader] = await Promise.all([
+  getSitus(),
+  getProfil(),
+  getFasilitas(),
+  getPimpinan(),
+]);
 const facilityGroups = [
   ...facility.kelompok.filter((group) => group.foto.length > 0),
   ...facility.kelompok.filter((group) => group.foto.length === 0),

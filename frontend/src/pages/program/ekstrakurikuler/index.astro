@@ -6,8 +6,8 @@ import ContentCard from '@/components/ContentCard.astro';
 import PageHero from '@/components/PageHero.astro';
 import { getProgram, getSitus, slugify } from '@/lib/content';
 
-const site = getSitus();
-const activities = getProgram().ekstrakurikuler;
+const [site, program] = await Promise.all([getSitus(), getProgram()]);
+const activities = program.ekstrakurikuler;
 ---
 
 <BaseLayout title={`Ekstrakurikuler - ${site.nama}`} description="Kegiatan minat dan keterampilan santri Pondok Pesantren Al-Mukhlis.">

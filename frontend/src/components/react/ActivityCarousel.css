@@ -1,0 +1,63 @@
+.activity-carousel-frame {
+  position: relative;
+  width: 100%;
+  height: 380px;
+  color: var(--color-neutral-cream);
+}
+
+.activity-carousel-render {
+  width: 100%;
+  height: 100%;
+}
+
+.activity-carousel-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  overflow-x: auto;
+  padding: 1rem;
+  border-radius: var(--radius-xl);
+  background: var(--color-brand-primary-dark);
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  touch-action: pan-x;
+}
+
+.activity-carousel-fallback-card {
+  position: relative;
+  flex: 0 0 min(78vw, 240px);
+  aspect-ratio: 4 / 3;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--color-neutral-charcoal);
+  box-shadow: var(--shadow-md);
+  scroll-snap-align: center;
+}
+
+.activity-carousel-fallback-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.activity-carousel-fallback-card figcaption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 2rem 0.9rem 0.85rem;
+  background: linear-gradient(transparent, var(--color-brand-primary-dark));
+  color: var(--color-neutral-cream);
+  font-weight: 700;
+}
+
+@media (min-width: 768px) {
+  .activity-carousel-frame {
+    height: 540px;
+  }
+}

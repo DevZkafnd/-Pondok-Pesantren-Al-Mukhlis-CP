@@ -21,6 +21,9 @@ type QueryValue = string | number | boolean | undefined;
 export interface StrapiMedia {
   id: number;
   url: string;
+  formats?: {
+    small?: Pick<StrapiMedia, 'url' | 'width' | 'height'> | null;
+  } | null;
   name?: string;
   alternativeText?: string | null;
   caption?: string | null;
@@ -58,17 +61,22 @@ export async function strapiGet<T>(endpoint: string, query: Record<string, Query
   }
 
   try {
-    const response = await fetch(url, { headers: { Accept: 'application/json' } });
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(8_000),
+    });
     if (!response.ok) {
-      if (response.status === 404) return null;
-      console.error(`[strapi] ${endpoint} -> HTTP ${response.status}`);
+      console.warn(`[strapi] ${endpoint} -> HTTP ${response.status}; build will use seed content where available.`);
+      responseCache.set(url, { expires: Date.now() + CACHE_TTL_MS, payload: null });
       return null;
     }
     const payload = (await response.json()) as T;
     responseCache.set(url, { expires: Date.now() + CACHE_TTL_MS, payload });
     return payload;
   } catch (error) {
-    console.error(`[strapi] ${endpoint} gagal: ${(error as Error).message}`);
+    const message = error instanceof Error ? error.message : String(error);
+    console.warn(`[strapi] ${endpoint} gagal: ${message}; build will use seed content where available.`);
+    responseCache.set(url, { expires: Date.now() + CACHE_TTL_MS, payload: null });
     return null;
   }
 }
@@ -127,7 +135,7 @@ export interface Announcement {
   slug: string;
   excerpt?: string | null;
   body?: string | null;
-  date: string;
+  date?: string | null;
   isHighlight?: boolean;
   highlightImage?: StrapiMedia | null;
   attachments?: StrapiMedia[] | null;
@@ -138,7 +146,7 @@ export interface EventItem {
   documentId: string;
   title: string;
   slug: string;
-  startDate: string;
+  startDate?: string | null;
   endDate?: string | null;
   time?: string | null;
   location?: string | null;
@@ -157,6 +165,7 @@ export interface Article {
   cover?: StrapiMedia | null;
   category?: { id: number; name: string; slug: string } | null;
   publishedAt?: string | null;
+  author?: { name?: string | null } | string | null;
 }
 
 export interface GalleryPhoto {

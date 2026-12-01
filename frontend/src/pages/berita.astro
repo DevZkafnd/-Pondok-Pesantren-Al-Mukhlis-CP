@@ -5,18 +5,15 @@ import Footer from '@/components/Footer.astro';
 import Calendar from '@/components/Calendar.astro';
 import ContentCard from '@/components/ContentCard.astro';
 import PageHero from '@/components/PageHero.astro';
-import PhotoGallery from '@/components/PhotoGallery.astro';
 import {
   getAnnouncementsForPage,
   getArticlesForPage,
   getEventsForPage,
-  getFasilitas,
-  getProgram,
   getSitus,
 } from '@/lib/content';
 import { formatDate, todayIso } from '@/lib/utils';
 
-const site = getSitus();
+const site = await getSitus();
 const [announcementItems, events, articleItems] = await Promise.all([
   getAnnouncementsForPage(),
   getEventsForPage(),
@@ -25,15 +22,6 @@ const [announcementItems, events, articleItems] = await Promise.all([
 const announcements = announcementItems.sort((a, b) => b.tanggal.localeCompare(a.tanggal));
 const upcoming = events.filter((event) => event.tanggal >= todayIso()).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
 const articles = articleItems.sort((a, b) => b.tanggal.localeCompare(a.tanggal));
-const program = getProgram();
-const facilities = getFasilitas();
-const galleryPhotos = [...new Set([
-  ...facilities.kelompok.flatMap((group) => group.foto),
-  ...program.harian_foto,
-  ...program.dokumentasi_kegiatan,
-  ...program.pelajaran_foto,
-  ...program.ekstrakurikuler.flatMap((item) => item.foto),
-])];
 ---
 
 <BaseLayout title={`Agenda & Berita - ${site.nama}`} description="Pengumuman, agenda, artikel, dan galeri foto Pondok Pesantren Al-Mukhlis.">
@@ -121,9 +109,12 @@ const galleryPhotos = [...new Set([
         <div class="section-header">
           <p class="eyebrow">Dokumentasi</p>
           <h2 class="section-title">Galeri foto pesantren</h2>
-          <p class="section-subtitle">Pilih foto untuk memperbesar; gunakan tombol panah atau keyboard untuk berpindah.</p>
+          <p class="section-subtitle">Jelajahi dokumentasi kegiatan dan fasilitas Pondok Pesantren Al-Mukhlis.</p>
         </div>
-        <PhotoGallery files={galleryPhotos} />
+        <a class="gallery-page-link" href="/galeri">
+          <span>Buka galeri foto</span>
+          <span aria-hidden="true">→</span>
+        </a>
       </div>
     </section>
   </main>
@@ -143,4 +134,8 @@ const galleryPhotos = [...new Set([
   .agenda-list a { color: var(--color-brand-primary-dark); font-weight: 700; text-decoration: none; }
   .agenda-list a:hover { text-decoration: underline; }
   .agenda-meta { color: var(--color-neutral-gray-700); font-size: 0.85rem; }
+  .gallery-page-link { display: inline-flex; min-height: 3rem; align-items: center; gap: 0.75rem; padding: 0.7rem 1.1rem; border: 1px solid var(--color-brand-primary-dark); border-radius: var(--radius-full); color: var(--color-brand-primary-dark); font-weight: 700; text-decoration: none; transition: background-color var(--transition-base), color var(--transition-base); }
+  .gallery-page-link:hover { background: var(--color-brand-primary-dark); color: var(--color-neutral-white); }
+  .gallery-page-link span:last-child { transition: transform var(--transition-base); }
+  .gallery-page-link:hover span:last-child { transform: translateX(4px); }
 </style>

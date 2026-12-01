@@ -5,16 +5,16 @@ import Footer from '@/components/Footer.astro';
 import PageHero from '@/components/PageHero.astro';
 import { getPimpinan, getProfil, getStrukturOrganisasi, getSitus } from '@/lib/content';
 
-const site = getSitus();
-const profile = getProfil();
-const leader = getPimpinan();
+const [site, profile, leader] = await Promise.all([
+  getSitus(),
+  getProfil(),
+  getPimpinan(),
+]);
 const organization = getStrukturOrganisasi();
-const milestones = [
-  { year: '1964', text: 'KH. Ahmad Sambas memulai pembelajaran dan syiar Islam melalui Masjid At-Taqwa.' },
-  { year: '1993', text: 'Yayasan Al-Mukhlis Panyaungan dibentuk.' },
-  { year: '1994', text: 'Madrasah Tsanawiyah Al-Mukhlis didirikan.' },
-  { year: '1997', text: 'Lembaga Pondok Pesantren didirikan secara formal.' },
-];
+const milestones = profile.sejarah.map((text, index) => ({
+  year: String(index + 1).padStart(2, '0'),
+  text,
+}));
 ---
 
 <BaseLayout title={`Tentang Pesantren - ${site.nama}`} description={profile.sejarah_ringkas}>

@@ -5,11 +5,24 @@ import Footer from '@/components/Footer.astro';
 import PageHero from '@/components/PageHero.astro';
 import MediaImage from '@/components/MediaImage.astro';
 import ShareButtons from '@/components/ShareButtons.astro';
-import { getAnnouncementBySlugForPage } from '@/lib/content';
+import { getAnnouncementBySlugForPage, getAnnouncementsForPage } from '@/lib/content';
 import { getMedia } from '@/lib/media';
 import { formatDate } from '@/lib/utils';
 
-const announcement = Astro.params.slug ? await getAnnouncementBySlugForPage(Astro.params.slug) : null;
+export async function getStaticPaths() {
+  const announcements = await getAnnouncementsForPage(100);
+  return announcements.map((announcement) => ({
+    params: { slug: announcement.slug },
+    props: { announcement },
+  }));
+}
+
+const { announcement: staticAnnouncement } = Astro.props as {
+  announcement?: Awaited<ReturnType<typeof getAnnouncementBySlugForPage>>;
+};
+const announcement = staticAnnouncement ?? (
+  Astro.params.slug ? await getAnnouncementBySlugForPage(Astro.params.slug) : null
+);
 if (!announcement) Astro.response.status = 404;
 const attachments = announcement?.lampiran.map((item) => ({
   ...item,

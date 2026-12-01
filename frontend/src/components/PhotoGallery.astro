@@ -7,7 +7,16 @@ interface Props {
 }
 
 const { files } = Astro.props;
-const photos = files.map((file) => ({ file, ...getMedia(file) }));
+const photos = files.map((file) => {
+  const media = getMedia(file);
+  const remoteUrl = /^https?:\/\//i.test(file) ? file : null;
+  return {
+    file,
+    ...media,
+    url: remoteUrl || media.url,
+    alt: remoteUrl ? 'Foto dokumentasi pesantren' : media.alt,
+  };
+});
 const dialogId = `photo-dialog-${Math.random().toString(36).slice(2, 9)}`;
 ---
 

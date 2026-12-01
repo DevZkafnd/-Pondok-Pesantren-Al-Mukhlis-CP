@@ -6,8 +6,7 @@ import ContentCard from '@/components/ContentCard.astro';
 import PageHero from '@/components/PageHero.astro';
 import { getProgram, getSitus } from '@/lib/content';
 
-const site = getSitus();
-const program = getProgram();
+const [site, program] = await Promise.all([getSitus(), getProgram()]);
 const links = [
   { title: 'Jadwal Harian', href: '/program/kegiatan', description: 'Rangkaian kegiatan santri dari dini hari hingga malam.', image: program.harian_foto[0] },
   { title: 'Mata Pelajaran', href: '/program/pelajaran', description: 'Kelompok pelajaran diniyah, umum, bahasa, dan tahfidz.', image: program.pelajaran_foto[0] },

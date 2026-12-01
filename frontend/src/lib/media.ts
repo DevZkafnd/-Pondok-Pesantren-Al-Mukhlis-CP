@@ -18,13 +18,21 @@ interface MediaManifestEntry {
   available: boolean;
 }
 
+interface StrapiMediaReference {
+  name?: string | null;
+  url?: string | null;
+  formats?: {
+    small?: { url?: string | null } | null;
+  } | null;
+}
+
 const mediaByName = new Map(
   (mediaManifest as MediaManifestEntry[]).map((item) => [item.file, item]),
 );
 const hideHighRiskMedia =
   import.meta.env.PROD ||
   import.meta.env.PUBLIC_HIDE_HIGH_RISK_MEDIA === 'true';
-const publicR2Url = import.meta.env.PUBLIC_R2_URL?.replace(/\/+$/, '');
+const publicR2Url = (import.meta.env.PUBLIC_R2_URL || 'https://media.ponpesalmukhlis.id').replace(/\/+$/, '');
 
 export function getMedia(fileName: string | null | undefined): MediaAsset {
   const media = fileName ? mediaByName.get(fileName) : undefined;
@@ -41,11 +49,7 @@ export function getMedia(fileName: string | null | undefined): MediaAsset {
   const hidden = hideHighRiskMedia && media.risiko_izin === 'tinggi';
   const extension = media.file.slice(media.file.lastIndexOf('.'));
   const encodedKey = media.object_key.split('/').map(encodeURIComponent).join('/');
-  const url = publicR2Url
-    ? `${publicR2Url}/${encodedKey}${extension}`
-    : media.available
-      ? `/media/${encodedKey}${extension}`
-      : null;
+  const url = `${publicR2Url}/${encodedKey}${extension}`;
   return {
     url: !hidden ? url : null,
     alt: media.alt_text,
@@ -78,29 +82,27 @@ export function getIconUrl(size: 192 | 512 = 192): string {
   return getLogoUrl();
 }
 
-export function getStrapiMediaUrl(media: any): string | null {
+export function getStrapiMediaUrl(media: StrapiMediaReference | string | null | undefined): string | null {
   if (!media) return null;
 
-  if (typeof media === 'object' && media.url) {
-    if (typeof media.url === 'string' && (media.url.startsWith('http://') || media.url.startsWith('https://'))) {
-      return media.url;
-    }
-    return getStrapiUrl(media.url);
+  const mediaUrl = typeof media === 'string'
+    ? media
+    : media.formats?.small?.url || media.url;
+  if (!mediaUrl || (!/^(?:https?:)?\/\//i.test(mediaUrl) && !mediaUrl.startsWith('/'))) return null;
+
+  const publicBase = (import.meta.env.CMS_PUBLIC_URL || publicR2Url).replace(/\/+$/, '');
+  try {
+    const parsedUrl = new URL(mediaUrl, `${publicBase}/`);
+    const fileName = typeof media === 'string'
+      ? parsedUrl.pathname.split('/').pop()
+      : media.name || parsedUrl.pathname.split('/').pop();
+    const manifestEntry = fileName ? mediaByName.get(decodeURIComponent(fileName)) : undefined;
+    if (manifestEntry?.risiko_izin === 'tinggi' && hideHighRiskMedia) return null;
+    if (manifestEntry) return getMedia(manifestEntry.file).url;
+    return new URL(parsedUrl.pathname, `${publicBase}/`).toString();
+  } catch (error) {
+    console.warn(`[media] URL media Strapi tidak valid: ${String(error)}`);
+    return null;
   }
-
-  if (typeof media === 'string') {
-    if (media.startsWith('http://') || media.startsWith('https://')) {
-      return media;
-    }
-    return getStrapiUrl(media);
-  }
-
-  return null;
-}
-
-function getStrapiUrl(path: string): string {
-  const cleanPath = path.startsWith('/') ? path : `/${path}`;
-  const baseUrl = (import.meta.env.PUBLIC_STRAPI_URL || 'http://localhost:1337').replace(/\/+$/, '');
-  return `${baseUrl}${cleanPath}`;
 }
 

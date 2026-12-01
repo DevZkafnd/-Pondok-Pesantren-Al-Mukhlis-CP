@@ -11,7 +11,7 @@ const { file, className = '', eager = false } = Astro.props;
 const media = getMedia(file);
 const remoteUrl = typeof file === 'string' && /^https?:\/\//i.test(file) ? file : null;
 const imageUrl = remoteUrl || media.url;
-const alt = remoteUrl ? 'Foto dari CMS' : media.alt;
+const alt = remoteUrl ? 'Foto dokumentasi pesantren' : media.alt;
 const width = media.width ?? 640;
 const height = media.height ?? 480;
 const sizing = `--media-max-width:${width}px;aspect-ratio:${width}/${height};`;

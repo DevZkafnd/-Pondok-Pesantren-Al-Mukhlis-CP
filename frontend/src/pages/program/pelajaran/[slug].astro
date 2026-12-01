@@ -4,10 +4,21 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import PageHero from '@/components/PageHero.astro';
 import PhotoGallery from '@/components/PhotoGallery.astro';
-import { getMataPelajaranBySlug, getProgram } from '@/lib/content';
+import { getMataPelajaranBySlug, getProgram, slugify } from '@/lib/content';
 
-const subjectRecord = Astro.params.slug ? getMataPelajaranBySlug(Astro.params.slug) : null;
-const program = getProgram();
+export async function getStaticPaths() {
+  const program = await getProgram();
+  return program.pelajaran.flatMap((group) =>
+    group.mapel.map((subject) => ({
+      params: { slug: slugify(`${group.kelompok}-${subject.nama}`) },
+    })),
+  );
+}
+
+const [subjectRecord, program] = await Promise.all([
+  Astro.params.slug ? getMataPelajaranBySlug(Astro.params.slug) : null,
+  getProgram(),
+]);
 if (!subjectRecord) Astro.response.status = 404;
 ---
 

@@ -6,10 +6,19 @@ import ContentCard from '@/components/ContentCard.astro';
 import PageHero from '@/components/PageHero.astro';
 import MediaImage from '@/components/MediaImage.astro';
 import ShareButtons from '@/components/ShareButtons.astro';
-import { getArticleBySlugForPage, getRelatedArticlesForPage } from '@/lib/content';
+import { getArticleBySlugForPage, getArticlesForPage, getRelatedArticlesForPage } from '@/lib/content';
 import { formatDate } from '@/lib/utils';
 
-const article = Astro.params.slug ? await getArticleBySlugForPage(Astro.params.slug) : null;
+export async function getStaticPaths() {
+  const articles = await getArticlesForPage(100);
+  return articles.map((article) => ({
+    params: { slug: article.slug },
+    props: { article },
+  }));
+}
+
+const { article: staticArticle } = Astro.props as { article?: Awaited<ReturnType<typeof getArticleBySlugForPage>> };
+const article = staticArticle ?? (Astro.params.slug ? await getArticleBySlugForPage(Astro.params.slug) : null);
 if (!article) Astro.response.status = 404;
 const related = article ? await getRelatedArticlesForPage(article, 3) : [];
 const pageUrl = new URL(Astro.url.pathname, Astro.site || Astro.url.origin).href;

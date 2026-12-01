@@ -1,243 +1,216 @@
 ---
-/**
- * Halaman PRATINJAU (tombol "Pratinjau" di CMS).
- *
- * Menerima uid + documentId + secret dari Strapi, lalu meminta versi DRAFT
- * melalui endpoint /api/preview CMS. Semua pemanggilan dilakukan di sisi
- * server, sehingga PREVIEW_SECRET tidak muncul di jaringan browser publik.
- */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
-import GalleryGrid from '@/components/GalleryGrid.astro';
-import { getPreviewDocument } from '@/lib/strapi';
-import { getStrapiMediaUrl } from '@/lib/media';
-import { renderMarkdown, formatDate } from '@/lib/utils';
+import mediaManifest from '@/data/media-manifest.json';
 
-const uid = Astro.url.searchParams.get('uid') || '';
-const documentId = Astro.url.searchParams.get('documentId') || '';
-const secret = Astro.url.searchParams.get('secret') || '';
-const status = Astro.url.searchParams.get('status') || 'draft';
-
-const isConfigured = Boolean(uid && documentId && secret);
-const doc = isConfigured
-  ? ((await getPreviewDocument(uid, documentId, secret)) as Record<string, any> | null)
-  : null;
-
-const title = doc?.title || doc?.name || doc?.siteName || doc?.academicYear || 'Pratinjau Konten';
-const subtitle = doc?.slogan || doc?.tagline || doc?.description || doc?.excerpt || null;
-
-const contentFields: Array<{ label: string; value: string }> = [];
-const RICH_FIELDS: Array<[string, string]> = [
-  ['description', 'Deskripsi'],
-  ['excerpt', 'Ringkasan'],
-  ['content', 'Isi'],
-  ['body', 'Isi'],
-  ['history', 'Sejarah'],
-  ['vision', 'Visi'],
-  ['values', 'Nilai & Misi'],
-  ['howToRegister', 'Cara Mendaftar'],
-  ['material', 'Materi'],
-  ['bio', 'Profil Singkat'],
-];
-for (const [field, label] of RICH_FIELDS) {
-  const value = doc?.[field];
-  if (typeof value === 'string' && value.trim()) {
-    contentFields.push({ label, value });
-  }
-}
-
-const mediaFields: Array<{ label: string; url: string }> = [];
-const MEDIA_FIELDS: Array<[string, string]> = [
-  ['cover', 'Gambar Utama'],
-  ['heroImage', 'Gambar Hero'],
-  ['highlightImage', 'Gambar Sorotan'],
-  ['poster', 'Poster'],
-  ['photo', 'Foto'],
-  ['logo', 'Logo'],
-];
-for (const [field, label] of MEDIA_FIELDS) {
-  const url = getStrapiMediaUrl(doc?.[field]);
-  if (url) mediaFields.push({ label, url });
-}
-
-const attachments: string[] = Array.isArray(doc?.attachments)
-  ? doc.attachments.map((item: any) => getStrapiMediaUrl(item)).filter((u: string | null): u is string => Boolean(u))
-  : [];
-
-const galleryPhotos = Array.isArray(doc?.photos)
-  ? doc.photos
-      .map((item: any) => ({
-        url: getStrapiMediaUrl(item?.photo ?? item),
-        alt: item?.altText ?? null,
-        caption: item?.caption ?? null,
-      }))
-      .filter((item): item is { url: string; alt: string | null; caption: string | null } => Boolean(item.url))
-  : [];
-
-const PUBLIC_PATH: Record<string, string> = {
-  'api::announcement.announcement': '/pengumuman/',
-  'api::event.event': '/agenda/',
-  'api::article.article': '/berita/',
-};
-const publicHref = doc?.slug && PUBLIC_PATH[uid] ? `${PUBLIC_PATH[uid]}${doc.slug}` : null;
-
-const dateValue = doc?.date || doc?.startDate || doc?.publishedAt || null;
-const requirements: string[] = Array.isArray(doc?.requirements)
-  ? doc.requirements.map((item: any) => item?.text).filter(Boolean)
-  : [];
+const withheldMedia = JSON.stringify(
+  mediaManifest.filter((item) => item.risiko_izin === 'tinggi').map((item) => item.file),
+);
 ---
 
-<BaseLayout title={`Pratinjau: ${title} - Pondok Pesantren Al-Mukhlis`} description="Pratinjau draft konten dari CMS.">
+<BaseLayout title="Pratinjau Konten - Pondok Pesantren Al-Mukhlis" description="Pratinjau konten dari CMS.">
   <Header />
-
   <main id="main-content">
     <section class="page-header">
       <div class="container">
-        <p class="preview-tag">Mode Pratinjau • status: {status}</p>
-        <h1 class="page-title">{title}</h1>
-        {subtitle && <p class="page-subtitle">{subtitle}</p>}
+        <p class="preview-tag">Pratinjau CMS</p>
+        <h1 class="page-title">Pratinjau Konten</h1>
       </div>
     </section>
-
     <section class="section">
-      <div class="container">
-        <div class="preview-note">
-          Halaman ini menampilkan versi <strong>{status}</strong> (belum tentu sudah terbit di situs publik).
-          {publicHref && <a href={publicHref}>Lihat versi publik →</a>}
-        </div>
-
-        {!isConfigured && (
-          <div class="empty-state">
-            Tautan pratinjau tidak lengkap (uid, documentId, atau secret tidak ada). Buka pratinjau dari tombol
-            &ldquo;Pratinjau&rdquo; di CMS.
-          </div>
-        )}
-
-        {isConfigured && !doc && (
-          <div class="empty-state">
-            Gagal memuat pratinjau. Pastikan CMS aktif, <code>PREVIEW_SECRET</code> cocok, dan entry masih ada.
-          </div>
-        )}
-
-        {doc && (
-          <div class="preview-body">
-            {mediaFields.length > 0 && (
-              <div class="preview-media">
-                {mediaFields.map((item) => (
-                  <figure class="preview-figure">
-                    <img src={item.url} alt={item.label} loading="lazy" />
-                    <figcaption>{item.label}</figcaption>
-                  </figure>
-                ))}
-              </div>
-            )}
-
-            {dateValue && <p class="preview-meta">Tanggal: {formatDate(String(dateValue))}</p>}
-            {doc?.time && <p class="preview-meta">Waktu: {doc.time}</p>}
-            {doc?.location && <p class="preview-meta">Lokasi: {doc.location}</p>}
-            {doc?.group && <p class="preview-meta">Kelompok: {doc.group}</p>}
-            {doc?.period && <p class="preview-meta">Periode: {doc.period}</p>}
-
-            {contentFields.map((field) => (
-              <div class="preview-block">
-                <h2 class="block-title">{field.label}</h2>
-                <div class="rich-text" set:html={renderMarkdown(field.value)} />
-              </div>
-            ))}
-
-            {requirements.length > 0 && (
-              <div class="preview-block">
-                <h2 class="block-title">Persyaratan</h2>
-                <ul class="value-list">
-                  {requirements.map((item) => <li>{item}</li>)}
-                </ul>
-              </div>
-            )}
-
-            {attachments.length > 0 && (
-              <div class="preview-block">
-                <h2 class="block-title">Lampiran</h2>
-                <ul class="attachment-list">
-                  {attachments.map((url, index) => (
-                    <li>
-                      <a href={url} target="_blank" rel="noopener">Lampiran {index + 1}</a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {galleryPhotos.length > 0 && (
-              <div class="preview-block">
-                <h2 class="block-title">Galeri Foto</h2>
-                <GalleryGrid photos={galleryPhotos} />
-              </div>
-            )}
-
-            <details class="preview-raw">
-              <summary>Lihat data mentah (JSON)</summary>
-              <pre>{JSON.stringify(doc, null, 2)}</pre>
-            </details>
-          </div>
-        )}
+      <div class="container preview-content" data-withheld-media={withheldMedia}>
+        <p id="preview-status" class="preview-note" aria-live="polite">Memeriksa konfigurasi pratinjau…</p>
+        <article id="preview-document" hidden>
+          <h2 id="preview-title"></h2>
+          <p id="preview-subtitle"></p>
+          <p id="preview-meta" class="preview-meta"></p>
+          <div id="preview-fields"></div>
+          <ul id="preview-list"></ul>
+          <a id="preview-public-link" hidden>Lihat versi publik</a>
+        </article>
       </div>
     </section>
   </main>
-
   <Footer />
 </BaseLayout>
 
+<script>
+  function initializePreview() {
+    const cmsOrigin = import.meta.env.PUBLIC_CMS_URL || '';
+    const mediaOrigin = (import.meta.env.PUBLIC_R2_URL || 'https://media.ponpesalmukhlis.id').replace(/\/+$/, '');
+    const previewRoot = document.querySelector<HTMLElement>('.preview-content');
+    const withheldNames = new Set<string>(JSON.parse(previewRoot?.dataset.withheldMedia || '[]'));
+    const status = document.querySelector<HTMLElement>('#preview-status');
+    const documentView = document.querySelector<HTMLElement>('#preview-document');
+    const titleElement = document.querySelector<HTMLElement>('#preview-title');
+    const subtitleElement = document.querySelector<HTMLElement>('#preview-subtitle');
+    const metaElement = document.querySelector<HTMLElement>('#preview-meta');
+    const fieldsElement = document.querySelector<HTMLElement>('#preview-fields');
+    const listElement = document.querySelector<HTMLUListElement>('#preview-list');
+    const publicLink = document.querySelector<HTMLAnchorElement>('#preview-public-link');
+
+    function setStatus(message: string) {
+      if (status) status.textContent = message;
+    }
+
+    function appendTextField(label: string, value: string) {
+      if (!fieldsElement) return;
+      const section = document.createElement('section');
+      const heading = document.createElement('h3');
+      const paragraph = document.createElement('p');
+      heading.textContent = label;
+      paragraph.textContent = value;
+      section.append(heading, paragraph);
+      fieldsElement.append(section);
+    }
+
+    function getSafeMediaUrl(value: unknown): string | null {
+      const media = typeof value === 'string'
+        ? { url: value, name: '' }
+        : value && typeof value === 'object'
+          ? value as { url?: string; name?: string; formats?: { small?: { url?: string } } }
+          : null;
+      const source = media?.formats?.small?.url || media?.url;
+      if (!source) return null;
+
+      try {
+        const sourceUrl = new URL(source, cmsOrigin);
+        const fileName = decodeURIComponent(sourceUrl.pathname.split('/').pop() || '');
+        const displayName = decodeURIComponent(media?.name || '');
+        if (withheldNames.has(fileName) || withheldNames.has(displayName)) return null;
+        return new URL(sourceUrl.pathname, `${mediaOrigin}/`).toString();
+      } catch (error) {
+        console.warn(`[preview] URL media tidak valid: ${error instanceof Error ? error.message : String(error)}`);
+        return null;
+      }
+    }
+
+    async function loadPreview() {
+      const query = new URLSearchParams(window.location.search);
+      const uid = query.get('uid') || '';
+      const documentId = query.get('documentId') || '';
+      const secret = query.get('secret') || '';
+      const previewStatus = query.get('status') || 'draft';
+
+      if (!uid || !documentId || !secret) {
+        setStatus('Tautan pratinjau tidak lengkap. Buka pratinjau menggunakan tombol dari CMS.');
+        return;
+      }
+      if (!cmsOrigin || !/^https:\/\//i.test(cmsOrigin)) {
+        setStatus('Pratinjau menunggu konfigurasi PUBLIC_CMS_URL dengan origin HTTPS Strapi yang dapat diakses dari browser.');
+        return;
+      }
+
+      const endpoint = new URL(
+        `/api/preview/${encodeURIComponent(uid)}/${encodeURIComponent(documentId)}`,
+        cmsOrigin,
+      );
+      endpoint.searchParams.set('secret', secret);
+
+      try {
+        const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
+        if (!response.ok) {
+          setStatus(`Pratinjau gagal dimuat (HTTP ${response.status}). Periksa konfigurasi CMS dan izin CORS.`);
+          return;
+        }
+        const payload = await response.json() as { data?: Record<string, unknown> | null };
+        const rawDocument = payload.data as (Record<string, unknown> & {
+          attributes?: Record<string, unknown>;
+        }) | null | undefined;
+        const previewDocument = rawDocument && rawDocument.attributes && typeof rawDocument.attributes === 'object'
+          ? { ...rawDocument.attributes, ...rawDocument }
+          : rawDocument;
+        if (!previewDocument) {
+          setStatus('Dokumen pratinjau tidak tersedia atau sudah dihapus.');
+          return;
+        }
+
+        const title = String(previewDocument.title || previewDocument.name || previewDocument.siteName || previewDocument.academicYear || 'Pratinjau Konten');
+        const subtitle = String(previewDocument.slogan || previewDocument.tagline || previewDocument.description || previewDocument.excerpt || '');
+        if (titleElement) titleElement.textContent = title;
+        if (subtitleElement) subtitleElement.textContent = subtitle;
+        if (metaElement) metaElement.textContent = `Status: ${previewStatus}`;
+
+      const contentLabels: Record<string, string> = {
+        description: 'Deskripsi',
+        excerpt: 'Ringkasan',
+        content: 'Isi',
+        body: 'Isi',
+        history: 'Sejarah',
+        vision: 'Visi',
+        values: 'Nilai dan misi',
+        howToRegister: 'Cara mendaftar',
+        material: 'Materi',
+        bio: 'Profil singkat',
+      };
+        for (const [field, label] of Object.entries(contentLabels)) {
+          const value = previewDocument[field];
+          if (typeof value === 'string' && value.trim()) appendTextField(label, value);
+        }
+
+        const requirements = Array.isArray(previewDocument.requirements)
+          ? previewDocument.requirements.map((item) => item && typeof item === 'object' ? String((item as { text?: string }).text || '') : '')
+          : [];
+        if (listElement) {
+          for (const item of requirements.filter(Boolean)) {
+            const entry = document.createElement('li');
+            entry.textContent = item;
+            listElement.append(entry);
+          }
+        }
+
+        const publicPaths: Record<string, string> = {
+          'api::announcement.announcement': '/pengumuman/',
+          'api::event.event': '/agenda/',
+          'api::article.article': '/berita/',
+        };
+        const slug = typeof previewDocument.slug === 'string' ? previewDocument.slug : '';
+        if (slug && publicPaths[uid] && publicLink) {
+          publicLink.href = `${publicPaths[uid]}${slug}`;
+          publicLink.hidden = false;
+        }
+
+      const mediaFields: Array<[string, string]> = [
+        ['cover', 'Gambar Utama'],
+        ['heroImage', 'Gambar Hero'],
+        ['highlightImage', 'Gambar Sorotan'],
+        ['poster', 'Poster'],
+        ['photo', 'Foto'],
+      ];
+        for (const [field, label] of mediaFields) {
+          const mediaUrl = getSafeMediaUrl(previewDocument[field]);
+          if (!mediaUrl || !fieldsElement) continue;
+          const image = document.createElement('img');
+          image.src = mediaUrl;
+          image.alt = label;
+          image.loading = 'lazy';
+          image.width = 640;
+          image.height = 480;
+          fieldsElement.append(image);
+        }
+
+        if (documentView) documentView.hidden = false;
+        setStatus('Pratinjau berhasil dimuat.');
+      } catch {
+        setStatus('Pratinjau tidak dapat menghubungi CMS. Periksa jaringan, PUBLIC_CMS_URL, dan izin CORS.');
+      }
+    }
+
+    void loadPreview();
+  }
+
+  document.addEventListener('astro:page-load', initializePreview);
+</script>
+
 <style>
-  .preview-tag {
-    @apply inline-block mb-3 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide;
-    background-color: #fef3c7;
-    color: #92400e;
-  }
-
-  .preview-note {
-    @apply mb-6 p-4 rounded-lg text-sm;
-    background-color: #f1f5f9;
-    border-left: 4px solid var(--color-brand-primary, #0f766e);
-  }
-
-  .preview-note a {
-    @apply ml-2 font-semibold underline;
-  }
-
-  .preview-body {
-    @apply flex flex-col gap-6;
-  }
-
-  .preview-media {
-    @apply flex flex-wrap gap-4;
-  }
-
-  .preview-figure {
-    @apply m-0 flex flex-col gap-1;
-    max-width: 420px;
-  }
-
-  .preview-figure img {
-    @apply rounded-lg w-full h-auto;
-  }
-
-  .preview-figure figcaption {
-    @apply text-xs text-gray-600;
-  }
-
-  .preview-meta {
-    @apply m-0 text-sm text-gray-700;
-  }
-
-  .preview-raw {
-    @apply mt-4 text-sm;
-  }
-
-  .preview-raw pre {
-    @apply mt-2 p-4 rounded-lg overflow-auto text-xs;
-    background-color: #0f172a;
-    color: #e2e8f0;
-    max-height: 24rem;
-  }
+  .preview-tag { margin: 0 0 0.75rem; color: var(--color-brand-secondary); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+  .preview-content { display: grid; gap: 1.5rem; }
+  .preview-note { margin: 0; padding: 1rem; border-left: 4px solid var(--color-brand-primary); border-radius: var(--radius-md); background: var(--color-neutral-cream); }
+  .preview-content article { display: grid; gap: 1rem; }
+  .preview-content h2, .preview-content h3 { margin: 0; color: var(--color-brand-primary-dark); }
+  .preview-content p { line-height: 1.75; }
+  .preview-meta { color: var(--color-neutral-gray-700); }
+  .preview-content img { max-width: min(100%, 40rem); height: auto; object-fit: contain; border-radius: var(--radius-lg); }
+  #preview-public-link { width: fit-content; color: var(--color-brand-primary); font-weight: 700; }
 </style>

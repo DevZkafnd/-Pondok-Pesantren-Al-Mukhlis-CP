@@ -7,8 +7,7 @@ import PageHero from '@/components/PageHero.astro';
 import PhotoGallery from '@/components/PhotoGallery.astro';
 import { getProgram, getSitus, slugify } from '@/lib/content';
 
-const site = getSitus();
-const program = getProgram();
+const [site, program] = await Promise.all([getSitus(), getProgram()]);
 ---
 
 <BaseLayout title={`Mata Pelajaran - ${site.nama}`} description="Kelompok mata pelajaran di Pondok Pesantren Al-Mukhlis.">

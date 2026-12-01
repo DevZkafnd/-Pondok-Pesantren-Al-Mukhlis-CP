@@ -2,8 +2,7 @@
 import { getKontak, getSitus } from '@/lib/content';
 import { waLink } from '@/lib/utils';
 
-const site = getSitus();
-const contact = getKontak();
+const [site, contact] = await Promise.all([getSitus(), getKontak()]);
 const currentYear = new Date().getFullYear();
 const whatsappHref = waLink(contact.whatsapp, contact.pesan_wa_umum);
 ---

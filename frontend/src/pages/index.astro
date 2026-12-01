@@ -4,6 +4,8 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import ContentCard from '@/components/ContentCard.astro';
 import PageHero from '@/components/PageHero.astro';
+import AktivitasSantri from '@/components/AktivitasSantri.astro';
+import { getMedia } from '@/lib/media';
 import {
   getAnnouncementsForPage,
   getArticlesForPage,
@@ -13,14 +15,15 @@ import {
   getProgram,
   getSantriBaru,
   getSitus,
-  slugify,
 } from '@/lib/content';
 import { excerpt, formatDate, todayIso } from '@/lib/utils';
 
-const site = getSitus();
-const profile = getProfil();
-const program = getProgram();
-const contact = getKontak();
+const [site, profile, program, contact] = await Promise.all([
+  getSitus(),
+  getProfil(),
+  getProgram(),
+  getKontak(),
+]);
 const [articleItems, eventItems, announcementItems] = await Promise.all([
   getArticlesForPage(3),
   getEventsForPage(),
@@ -32,10 +35,26 @@ const upcoming = eventItems
   .sort((a, b) => a.tanggal.localeCompare(b.tanggal))
   .slice(0, 3);
 const announcement = announcementItems.find((item) => item.sorotan) ?? announcementItems[0];
-const admissions = getSantriBaru();
-const featuredPrograms = program.ekstrakurikuler.filter((item) =>
-  ['Panahan', 'Berkuda', 'Tahfidzul Qur\'an', 'Komputer IT'].includes(item.nama),
-);
+const admissions = await getSantriBaru();
+const activityPhotos: Record<string, string> = {
+  Pramuka: 'pramuka-02.webp',
+  'Tahfidzul Qur\'an': 'mengaji-putra.webp',
+  Olahraga: 'pingpong.webp',
+  Panahan: 'panahan-02.webp',
+  'Komputer IT': 'tik-lab-komputer.webp',
+  Berkuda: 'berkuda.webp',
+};
+const activityItems = program.ekstrakurikuler.flatMap((item) => {
+  const photo = activityPhotos[item.nama];
+  if (!photo) return [];
+  const media = getMedia(photo);
+  if (!media.url || media.risiko_izin === 'tinggi') return [];
+  return [{
+    src: media.url,
+    alt: media.alt,
+    title: item.nama,
+  }];
+});
 const agendaCount = eventItems.length;
 ---
 
@@ -141,28 +160,7 @@ const agendaCount = eventItems.length;
       </div>
     </section>
 
-    <section class="section">
-      <div class="container">
-        <div class="section-header section-heading-row">
-          <div>
-            <p class="eyebrow">Aktivitas Santri</p>
-            <h2 class="section-title">Belajar, berkarya, bertumbuh</h2>
-          </div>
-          <a class="link-arrow" href="/program/ekstrakurikuler">Lihat program <span aria-hidden="true">→</span></a>
-        </div>
-        <div class="content-grid-cards">
-          {featuredPrograms.map((item) => (
-            <ContentCard
-              href={`/program/ekstrakurikuler/${slugify(item.nama)}`}
-              title={item.nama}
-              image={item.foto[0]}
-              description="Kegiatan pengembangan minat dan keterampilan santri."
-              badge={item.foto_dugaan ? 'Penempatan foto masih dugaan' : undefined}
-            />
-          ))}
-        </div>
-      </div>
-    </section>
+    <AktivitasSantri items={activityItems} />
 
     <section class="section section-cream">
       <div class="container">

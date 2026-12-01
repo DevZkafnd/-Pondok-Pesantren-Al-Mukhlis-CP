@@ -1,0 +1,161 @@
+---
+import ActivityCarousel from '@/components/react/ActivityCarousel';
+import type { CircularCarouselItem } from '@/components/react/CircularCarousel/CircularCarousel';
+
+interface Props {
+  items: CircularCarouselItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<section class="activity-section" aria-labelledby="activity-title">
+  <svg class="activity-wave activity-wave-top" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 0h1440v40c-220 35-480 58-720 30S240 36 0 70V0z" fill="var(--color-neutral-white)" />
+  </svg>
+  <div class="activity-section-content container">
+    <header class="activity-header">
+      <p class="activity-eyebrow">Aktivitas Santri</p>
+      <h2 id="activity-title" class="activity-title font-serif">Belajar, berkarya, bertumbuh</h2>
+      <span class="activity-ornament" aria-hidden="true"></span>
+      <p class="activity-description">Kegiatan pengembangan minat dan keterampilan santri.</p>
+    </header>
+
+    <ActivityCarousel client:visible items={items} />
+
+    <div class="activity-action">
+      <a class="activity-gallery-link" href="/berita#kalender">
+        Lihat galeri kegiatan
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+  <svg class="activity-wave activity-wave-bottom" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 58c250-44 510 24 720 10s475-42 720-14v42H0V58z" fill="var(--color-neutral-cream)" />
+  </svg>
+</section>
+
+<style>
+  .activity-section {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding: 5.5rem 0 6rem;
+    background: var(--color-brand-primary-dark);
+    color: var(--color-neutral-cream);
+  }
+
+  .activity-wave {
+    position: absolute;
+    z-index: 0;
+    left: 0;
+    width: 100%;
+    height: 3.5rem;
+    pointer-events: none;
+  }
+
+  .activity-wave-top {
+    top: -1px;
+  }
+
+  .activity-wave-bottom {
+    bottom: -1px;
+    height: 4rem;
+  }
+
+  .activity-section-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .activity-header {
+    max-width: 48rem;
+    margin: 0 auto 1.25rem;
+    text-align: center;
+  }
+
+  .activity-eyebrow {
+    margin: 0 0 0.65rem;
+    color: var(--color-neutral-cream);
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .activity-title {
+    margin: 0;
+    color: var(--color-neutral-white);
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .activity-ornament {
+    display: block;
+    width: 5rem;
+    height: 2px;
+    margin: 1rem auto 0;
+    border-radius: var(--radius-full);
+    background: var(--color-brand-gold);
+  }
+
+  .activity-description {
+    max-width: 42rem;
+    margin: 1rem auto 0;
+    color: var(--color-neutral-cream);
+    line-height: 1.7;
+  }
+
+  .activity-action {
+    display: flex;
+    justify-content: center;
+    margin-top: 0.75rem;
+  }
+
+  .activity-gallery-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    padding: 0.65rem 1.1rem;
+    border: 1px solid var(--color-neutral-cream);
+    border-radius: var(--radius-full);
+    color: var(--color-neutral-cream);
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+      color var(--transition-fast),
+      background-color var(--transition-fast),
+      border-color var(--transition-fast);
+  }
+
+  .activity-gallery-link:hover {
+    border-color: var(--color-neutral-cream);
+    background: var(--color-neutral-cream);
+    color: var(--color-brand-primary-dark);
+  }
+
+  .activity-gallery-link span {
+    transition: transform var(--transition-fast);
+  }
+
+  .activity-gallery-link:hover span {
+    transform: translateX(4px);
+  }
+
+  @media (min-width: 768px) {
+    .activity-section {
+      padding-top: 6.5rem;
+      padding-bottom: 6.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .activity-gallery-link,
+    .activity-gallery-link span {
+      transition: none;
+    }
+  }
+</style>

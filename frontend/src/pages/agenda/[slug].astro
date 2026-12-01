@@ -5,16 +5,24 @@ import Footer from '@/components/Footer.astro';
 import PageHero from '@/components/PageHero.astro';
 import MediaImage from '@/components/MediaImage.astro';
 import ShareButtons from '@/components/ShareButtons.astro';
-import { getEventBySlugForPage, getKontak } from '@/lib/content';
+import { getEventsForPage, getKontak } from '@/lib/content';
 import { formatDate, formatDayName } from '@/lib/utils';
 
-const event = Astro.params.slug ? await getEventBySlugForPage(Astro.params.slug) : null;
+const event = Astro.props.event ?? null;
 if (!event) Astro.response.status = 404;
-const contact = getKontak();
+const contact = await getKontak();
 const locationQuery = event?.tempat || contact.peta_query;
 const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locationQuery)}`;
 const dateLabel = event ? `${formatDayName(event.tanggal)}, ${formatDate(event.tanggal)}` : '';
 const pageUrl = new URL(Astro.url.pathname, Astro.site || Astro.url.origin).href;
+
+export async function getStaticPaths() {
+  const events = await getEventsForPage(100);
+  return events.map((event) => ({
+    params: { slug: event.slug },
+    props: { event },
+  }));
+}
 ---
 
 <BaseLayout title={event ? `${event.judul} - Agenda Al-Mukhlis` : 'Agenda tidak ditemukan'} description={event?.deskripsi || 'Agenda Pondok Pesantren Al-Mukhlis.'}>

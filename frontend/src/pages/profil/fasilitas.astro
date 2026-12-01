@@ -7,8 +7,7 @@ import PhotoGallery from '@/components/PhotoGallery.astro';
 import { BookOpen, House, Landmark, MapPin, Sprout, Utensils, Wrench } from '@lucide/astro';
 import { getFasilitas, getSitus } from '@/lib/content';
 
-const site = getSitus();
-const facility = getFasilitas();
+const [site, facility] = await Promise.all([getSitus(), getFasilitas()]);
 const facilityGroups = facility.kelompok.map((group) => ({
   ...group,
   Icon: getFacilityIcon(group.slug),

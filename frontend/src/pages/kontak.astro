@@ -6,9 +6,11 @@ import PageHero from '@/components/PageHero.astro';
 import { getKontak, getSantriBaru, getSitus } from '@/lib/content';
 import { waLink } from '@/lib/utils';
 
-const site = getSitus();
-const contact = getKontak();
-const admissions = getSantriBaru();
+const [site, contact, admissions] = await Promise.all([
+  getSitus(),
+  getKontak(),
+  getSantriBaru(),
+]);
 const contactHref = waLink(contact.whatsapp, contact.pesan_wa_umum);
 const admissionHref = waLink(
   contact.whatsapp,

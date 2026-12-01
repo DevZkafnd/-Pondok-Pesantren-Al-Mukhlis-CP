@@ -6,8 +6,7 @@ import PageHero from '@/components/PageHero.astro';
 import PhotoGallery from '@/components/PhotoGallery.astro';
 import { getProgram, getSitus } from '@/lib/content';
 
-const site = getSitus();
-const program = getProgram();
+const [site, program] = await Promise.all([getSitus(), getProgram()]);
 ---
 
 <BaseLayout title={`Kegiatan Santri - ${site.nama}`} description={program.gambaran}>
