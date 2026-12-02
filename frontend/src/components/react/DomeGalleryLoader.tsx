@@ -88,7 +88,7 @@ export default function DomeGalleryLoader({ images }: DomeGalleryLoaderProps) {
           openedImageBorderRadius="32px"
           openedImageWidth="640px"
           openedImageHeight="480px"
-          enlargeTransitionMs={300}
+          enlargeTransitionMs={180}
         />
       ) : (
         <p role="status">Memuat galeri interaktif...</p>

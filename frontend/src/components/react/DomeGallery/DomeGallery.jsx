@@ -10,7 +10,7 @@ const EMPTY_IMAGES = [];
 const DEFAULTS = {
   maxVerticalRotationDeg: 5,
   dragSensitivity: 20,
-  enlargeTransitionMs: 300,
+  enlargeTransitionMs: 180,
   segments: 35
 };
 
@@ -119,7 +119,6 @@ export default function DomeGallery({
   const movedRef = useRef(false);
   const inertiaRAF = useRef(null);
   const openingRef = useRef(false);
-  const openStartedAtRef = useRef(0);
   const lastDragEndAt = useRef(0);
 
   const scrollLockedRef = useRef(false);
@@ -352,7 +351,6 @@ export default function DomeGallery({
     const scrim = scrimRef.current;
     if (!scrim) return;
     const close = () => {
-      if (performance.now() - openStartedAtRef.current < 250) return;
       const el = focusedElRef.current;
       if (!el) return;
       const focusTarget = el;
@@ -395,9 +393,11 @@ export default function DomeGallery({
       const originalImg = overlay.querySelector('img');
       if (originalImg) {
         const img = originalImg.cloneNode();
-        img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+        img.style.cssText = 'flex:1 1 auto;width:100%;height:auto;min-height:0;object-fit:cover;';
         animatingOverlay.appendChild(img);
       }
+      const originalCaption = overlay.querySelector('.enlarge-caption');
+      if (originalCaption) animatingOverlay.appendChild(originalCaption.cloneNode(true));
       overlay.remove();
       rootRef.current.appendChild(animatingOverlay);
       void animatingOverlay.getBoundingClientRect();
@@ -424,7 +424,7 @@ export default function DomeGallery({
           rootRef.current?.removeAttribute('data-enlarging');
           requestAnimationFrame(() => {
             parent.style.transition = '';
-            el.style.transition = 'opacity 300ms ease-out';
+            el.style.transition = `opacity ${enlargeTransitionMs}ms ease-out`;
             requestAnimationFrame(() => {
               el.style.opacity = '1';
               setTimeout(() => {
@@ -436,7 +436,7 @@ export default function DomeGallery({
                   // PATCH: Restore the body's original scrollbar compensation.
                   unlockScroll();
                 }
-              }, 300);
+              }, enlargeTransitionMs);
             });
           });
         });
@@ -458,7 +458,6 @@ export default function DomeGallery({
     el => {
       if (openingRef.current) return;
       openingRef.current = true;
-      openStartedAtRef.current = performance.now();
       lockScroll();
       const parent = el.parentElement;
       focusedElRef.current = el;
@@ -513,7 +512,11 @@ export default function DomeGallery({
       const rawSrc = parent.dataset.src || el.querySelector('img')?.src || '';
       const img = document.createElement('img');
       img.src = rawSrc;
+      const caption = document.createElement('p');
+      caption.className = 'enlarge-caption';
+      caption.textContent = el.querySelector('img')?.alt?.trim() || el.getAttribute('aria-label') || 'Foto dokumentasi pesantren';
       overlay.appendChild(img);
+      overlay.appendChild(caption);
       viewerRef.current.appendChild(overlay);
       const tx0 = tileR.left - frameR.left;
       const ty0 = tileR.top - frameR.top;
