@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useCallback } from 'react';
+import { useEffect, useMemo, useRef, useCallback, useState } from 'react';
 import { useGesture } from '@use-gesture/react';
 import './DomeGallery.css';
 
@@ -111,6 +111,7 @@ export default function DomeGallery({
   const scrimRef = useRef(null);
   const focusedElRef = useRef(null);
   const originalTilePositionRef = useRef(null);
+  const [hoveredImage, setHoveredImage] = useState(null);
 
   const rotationRef = useRef({ x: 0, y: 0 });
   const startRotRef = useRef({ x: 0, y: 0 });
@@ -458,6 +459,7 @@ export default function DomeGallery({
     el => {
       if (openingRef.current) return;
       openingRef.current = true;
+      setHoveredImage(null);
       lockScroll();
       const parent = el.parentElement;
       focusedElRef.current = el;
@@ -640,6 +642,22 @@ export default function DomeGallery({
                   aria-hidden={it.isDuplicate ? 'true' : undefined}
                   onClick={onTileClick}
                   onPointerUp={onTilePointerUp}
+                  onPointerEnter={e => {
+                    if (e.pointerType === 'mouse' && !it.isDuplicate && !draggingRef.current) {
+                      setHoveredImage({ src: it.full, alt: it.alt });
+                    }
+                  }}
+                  onPointerLeave={e => {
+                    if (e.pointerType === 'mouse') {
+                      setHoveredImage(current => current?.src === it.full ? null : current);
+                    }
+                  }}
+                  onFocus={() => {
+                    if (!it.isDuplicate) setHoveredImage({ src: it.full, alt: it.alt });
+                  }}
+                  onBlur={() => {
+                    setHoveredImage(current => current?.src === it.full ? null : current);
+                  }}
                   onKeyDown={e => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       // PATCH: Enable Enter and Space for keyboard users.
@@ -659,6 +677,13 @@ export default function DomeGallery({
         <div className="overlay overlay--blur" />
         <div className="edge-fade edge-fade--top" />
         <div className="edge-fade edge-fade--bottom" />
+
+        {hoveredImage && !focusedElRef.current && (
+          <div className="hover-preview" aria-hidden="true">
+            <img src={hoveredImage.src} alt="" draggable={false} />
+            {hoveredImage.alt && <p className="hover-preview__caption">{hoveredImage.alt}</p>}
+          </div>
+        )}
 
         <div className="viewer" ref={viewerRef}>
           <div ref={scrimRef} className="scrim" />

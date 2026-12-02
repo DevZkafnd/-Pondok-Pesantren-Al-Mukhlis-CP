@@ -68,7 +68,7 @@ const galleryImages = galleryFiles.flatMap((file) => {
           <h2 id="gallery-heading">Kegiatan dan fasilitas</h2>
           <span class="gallery-heading-rule" aria-hidden="true"></span>
           <p class="gallery-instruction gallery-instruction-desktop">
-            Geser untuk menjelajah, klik foto untuk memperbesar
+            Geser untuk menjelajah, arahkan kursor untuk pratinjau, atau klik untuk memperbesar
           </p>
           <p class="gallery-instruction gallery-instruction-mobile">Ketuk foto untuk memperbesar</p>
         </header>
@@ -334,10 +334,11 @@ const galleryImages = galleryFiles.flatMap((file) => {
 
   .dome-frame {
     position: relative;
-    height: clamp(560px, 80vh, 780px);
+    width: 100vw;
+    height: clamp(26rem, 68vh, 48rem);
+    margin-left: calc(50% - 50vw);
     overflow: hidden;
     isolation: isolate;
-    border-radius: 2rem;
     background: var(--color-brand-primary-dark);
   }
 

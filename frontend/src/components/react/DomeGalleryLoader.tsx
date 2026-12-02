@@ -78,7 +78,7 @@ export default function DomeGalleryLoader({ images }: DomeGalleryLoaderProps) {
         <Gallery
           images={tileImages}
           fit={0.8}
-          minRadius={600}
+          minRadius={400}
           maxVerticalRotationDeg={0}
           segments={34}
           dragDampening={2}
@@ -86,8 +86,8 @@ export default function DomeGalleryLoader({ images }: DomeGalleryLoaderProps) {
           overlayBlurColor="#1B5E20"
           imageBorderRadius="24px"
           openedImageBorderRadius="32px"
-          openedImageWidth="640px"
-          openedImageHeight="480px"
+          openedImageWidth="min(82vw, 640px)"
+          openedImageHeight="min(62vh, 480px)"
           enlargeTransitionMs={180}
         />
       ) : (

@@ -67,6 +67,57 @@ main.sphere-main {
   backdrop-filter: blur(3px);
 }
 
+.hover-preview {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 6;
+  display: flex;
+  width: min(52vw, 680px);
+  max-height: calc(100% - 2rem);
+  flex-direction: column;
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--color-brand-gold, #c9a227);
+  border-radius: 24px;
+  background: var(--color-neutral-white, #ffffff);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.4);
+  pointer-events: none;
+  animation: dome-hover-in 180ms ease-out both;
+}
+
+.hover-preview img {
+  display: block;
+  width: 100%;
+  height: min(48vh, 420px);
+  min-height: 0;
+  object-fit: cover;
+  filter: var(--image-filter, none);
+}
+
+.hover-preview__caption {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 12px 18px;
+  border-top: 3px solid var(--color-brand-gold, #c9a227);
+  color: var(--color-brand-primary-dark, #1b5e20);
+  font-size: clamp(0.9rem, 1.25vw, 1.05rem);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+
+@keyframes dome-hover-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px));
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
 .item {
   width: calc(var(--item-width) * var(--item-size-x));
   height: calc(var(--item-height) * var(--item-size-y));
@@ -245,7 +296,12 @@ body.dg-scroll-lock {
   .item__image,
   .viewer .scrim,
   .viewer .enlarge,
+  .hover-preview,
   .sphere-root .enlarge-closing {
     transition-duration: 0.01ms !important;
+  }
+
+  .hover-preview {
+    animation: none;
   }
 }
