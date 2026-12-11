@@ -4,12 +4,7 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import PageHero from '@/components/PageHero.astro';
 import PhotoGallery from '@/components/PhotoGallery.astro';
-import { getEkstrakurikulerBySlug, getProgram, slugify } from '@/lib/content';
-
-export async function getStaticPaths() {
-  const program = await getProgram();
-  return program.ekstrakurikuler.map((activity) => ({ params: { slug: slugify(activity.nama) } }));
-}
+import { getEkstrakurikulerBySlug } from '@/lib/content';
 
 const activity = Astro.params.slug ? await getEkstrakurikulerBySlug(Astro.params.slug) : null;
 if (!activity) Astro.response.status = 404;

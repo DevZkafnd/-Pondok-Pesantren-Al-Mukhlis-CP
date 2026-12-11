@@ -79,6 +79,50 @@ async function grantPublicRead(strapi: Core.Strapi) {
  */
 const UPLOAD_MODEL = 'plugin::upload.file';
 
+/**
+ * Integrasi realtime: setiap konten (uid `api::*`) dibuat/diubah/dihapus,
+ * Strapi memanggil endpoint /api/revalidate di frontend untuk mengosongkan
+ * cache SSR. Hasilnya perubahan langsung tampil di situs tanpa menunggu TTL.
+ */
+const REVALIDATE_PATH = '/api/revalidate';
+
+function frontendRevalidateUrl(): string | null {
+  const base = process.env.FRONTEND_INTERNAL_URL || process.env.FRONTEND_URL;
+  if (!base) return null;
+  return `${base.replace(/\/+$/, '')}${REVALIDATE_PATH}`;
+}
+
+async function notifyFrontendRevalidate(strapi: Core.Strapi, uid: string, action: string) {
+  const target = frontendRevalidateUrl();
+  if (!target) return;
+  const secret = process.env.REVALIDATE_SECRET || process.env.PREVIEW_SECRET;
+  try {
+    const response = await fetch(target, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        ...(secret ? { 'x-revalidate-secret': secret } : {}),
+      },
+      body: JSON.stringify({ uid, action }),
+      signal: AbortSignal.timeout(5_000),
+    });
+    if (!response.ok) {
+      strapi.log.warn(`[revalidate] Frontend membalas HTTP ${response.status} untuk ${uid}.`);
+    }
+  } catch (error) {
+    strapi.log.warn(`[revalidate] Tidak dapat menghubungi frontend untuk ${uid}: ${(error as Error).message}`);
+  }
+}
+
+function scheduleRevalidate(strapi: Core.Strapi, uid: string, action: string) {
+  if (!uid.startsWith('api::')) return;
+  // Lifecycle berjalan di dalam transaksi; beri jeda singkat agar transaksi
+  // commit dulu, baru frontend membaca data terbaru.
+  setTimeout(() => {
+    void notifyFrontendRevalidate(strapi, uid, action);
+  }, 500);
+}
+
 function collectObjectVariants(file: Record<string, any>): Array<Record<string, any>> {
   const variants: Array<Record<string, any>> = [file];
   const formats = file?.formats;
@@ -129,6 +173,19 @@ export default {
       models: [UPLOAD_MODEL],
       async beforeDelete(event) {
         await cleanupUploadedMedia(strapi, (event.params?.where ?? {}) as Record<string, any>);
+      },
+    });
+
+    // Integrasi realtime: beri tahu frontend setiap ada perubahan konten.
+    strapi.db.lifecycles.subscribe({
+      async afterCreate(event) {
+        scheduleRevalidate(strapi, event.model.uid, 'create');
+      },
+      async afterUpdate(event) {
+        scheduleRevalidate(strapi, event.model.uid, 'update');
+      },
+      async afterDelete(event) {
+        scheduleRevalidate(strapi, event.model.uid, 'delete');
       },
     });
   },

@@ -28,12 +28,14 @@ FROM node:22-bookworm-slim AS runtime
 
 WORKDIR /app
 
+# Astro dijalankan sebagai SSR (adapter @astrojs/node, mode standalone):
+# build menghasilkan server mandiri di dist/server/entry.mjs dan aset statis
+# di dist/client. Server ini tidak memerlukan node_modules tambahan.
 COPY --from=build /app/frontend/dist ./dist
-COPY frontend/scripts/serve-static.mjs ./serve-static.mjs
 
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=4321
 EXPOSE 4321
 
-CMD ["node", "./serve-static.mjs"]
+CMD ["node", "./dist/server/entry.mjs"]

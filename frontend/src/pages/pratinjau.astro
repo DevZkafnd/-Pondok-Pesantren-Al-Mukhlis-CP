@@ -97,7 +97,10 @@ const withheldMedia = JSON.stringify(
         setStatus('Tautan pratinjau tidak lengkap. Buka pratinjau menggunakan tombol dari CMS.');
         return;
       }
-      if (!cmsOrigin || !/^https:\/\//i.test(cmsOrigin)) {
+      // Produksi mewajibkan origin HTTPS; pada pengembangan lokal, origin
+      // http://localhost dipakai agar tombol pratinjau tetap bisa diuji.
+      const isLocalOrigin = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(cmsOrigin);
+      if (!cmsOrigin || (!/^https:\/\//i.test(cmsOrigin) && !isLocalOrigin)) {
         setStatus('Pratinjau menunggu konfigurasi PUBLIC_CMS_URL dengan origin HTTPS Strapi yang dapat diakses dari browser.');
         return;
       }

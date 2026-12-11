@@ -11,10 +11,21 @@ const STRAPI_URL = import.meta.env.PUBLIC_STRAPI_URL || 'http://localhost:1337';
  * Cache singkat di sisi server (in-memory, per proses) untuk GET yang identik.
  * Tujuannya: perpindahan antar halaman tidak perlu memanggil Strapi berulang kali
  * dalam rentang waktu singkat, sehingga navigasi terasa lebih cepat.
- * Terbit/pembaruan di CMS tetap tampil setelah TTL (default 20 detik).
+ *
+ * Agar konten yang di-publish di CMS langsung tampil, cache ini dibersihkan
+ * secara instan lewat endpoint POST /api/revalidate (dipanggil Strapi setiap
+ * ada perubahan konten). TTL di bawah hanyalah jaring pengaman.
  */
-const CACHE_TTL_MS = Number(import.meta.env.STRAPI_CACHE_TTL_MS || 20_000);
+const CACHE_TTL_MS = Number(process.env.STRAPI_CACHE_TTL_MS || 20_000);
 const responseCache = new Map<string, { expires: number; payload: unknown }>();
+
+/**
+ * Kosongkan cache respons. Dipakai oleh /api/revalidate supaya perubahan di
+ * CMS terlihat di frontend tanpa menunggu TTL.
+ */
+export function clearStrapiCache(): void {
+  responseCache.clear();
+}
 
 type QueryValue = string | number | boolean | undefined;
 
@@ -66,8 +77,9 @@ export async function strapiGet<T>(endpoint: string, query: Record<string, Query
       signal: AbortSignal.timeout(8_000),
     });
     if (!response.ok) {
-      console.warn(`[strapi] ${endpoint} -> HTTP ${response.status}; build will use seed content where available.`);
-      responseCache.set(url, { expires: Date.now() + CACHE_TTL_MS, payload: null });
+      // Kegagalan TIDAK di-cache: request berikutnya langsung mencoba lagi,
+      // sehingga konten yang baru di-publish tidak "tertahan" jadi 404/seed.
+      console.warn(`[strapi] ${endpoint} -> HTTP ${response.status}; konten seed dipakai bila tersedia.`);
       return null;
     }
     const payload = (await response.json()) as T;
@@ -75,8 +87,7 @@ export async function strapiGet<T>(endpoint: string, query: Record<string, Query
     return payload;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    console.warn(`[strapi] ${endpoint} gagal: ${message}; build will use seed content where available.`);
-    responseCache.set(url, { expires: Date.now() + CACHE_TTL_MS, payload: null });
+    console.warn(`[strapi] ${endpoint} gagal: ${message}; konten seed dipakai bila tersedia.`);
     return null;
   }
 }

@@ -3,12 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import PageHero from '@/components/PageHero.astro';
-import { getPengajar, getPengajarBySlug } from '@/lib/content';
-
-export async function getStaticPaths() {
-  const teachers = await getPengajar();
-  return teachers.daftar.map((teacher) => ({ params: { slug: teacher.slug } }));
-}
+import { getPengajarBySlug } from '@/lib/content';
 
 const teacher = Astro.params.slug ? await getPengajarBySlug(Astro.params.slug) : null;
 if (!teacher) Astro.response.status = 404;
