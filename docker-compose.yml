@@ -72,7 +72,7 @@ services:
         PUBLIC_STRAPI_URL: http://cms:1337
         PUBLIC_R2_URL: ${R2_PUBLIC_URL:?Set R2_PUBLIC_URL in .env}
         PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:?Set PUBLIC_SITE_URL in .env}
-        # Origin HTTPS CMS yang diakses browser — dipakai tombol "Pratinjau" di Strapi.
+        # Origin HTTPS CMS yang diakses browser - dipakai tombol "Pratinjau" di Strapi.
         PUBLIC_CMS_URL: https://${CMS_DOMAIN:?Set CMS_DOMAIN in .env}
     environment:
       # Secret untuk endpoint /api/revalidate (invalidasi cache SSR realtime).
