@@ -28,12 +28,17 @@ FROM node:22-bookworm-slim AS runtime
 
 WORKDIR /app
 
-# Astro dijalankan sebagai SSR (adapter @astrojs/node, mode standalone):
-# build menghasilkan server mandiri di dist/server/entry.mjs dan aset statis
-# di dist/client. Server ini tidak memerlukan node_modules tambahan.
+# Astro SSR (adapter @astrojs/node, mode standalone) TIDAK mem-bundle
+# dependensi: modul seperti react, react-dom, dan @astrojs/* diimpor langsung
+# dari node_modules saat runtime (dist/server/renderers.mjs, entry.mjs).
+# Karena itu dependensi produksi wajib dipasang di image runtime, agar tidak
+# muncul ERR_MODULE_NOT_FOUND saat container start.
+ENV NODE_ENV=production
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --omit=dev
+
 COPY --from=build /app/frontend/dist ./dist
 
-ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=4321
 EXPOSE 4321
