@@ -1225,6 +1225,7 @@
   /* === Prose: isi rich text / markdown dari CMS (artikel, pengumuman, agenda, dll) === */
   .prose {
     max-width: 72ch;
+    margin-inline: auto;
     font-size: 1rem;
     line-height: 1.7;
     color: var(--color-neutral-charcoal, #26302b);
@@ -1235,8 +1236,20 @@
     margin-top: 1rem;
   }
 
+  /* Justify hanya untuk paragraf isi; hyphens:auto butuh lang="id" pada <html>. */
   .prose p {
     margin: 0;
+    text-align: justify;
+    hyphens: auto;
+  }
+
+  /* Di layar sempit (< 480px) justify kerap menimbulkan celah kata yang jelek,
+     jadi paragraf kembali rata kiri. */
+  @media (max-width: 480px) {
+    .prose p {
+      text-align: left;
+      hyphens: none;
+    }
   }
 
   .prose h1,
@@ -1294,10 +1307,9 @@
 
   .prose img {
     display: block;
-    width: 100%;
     max-width: 100%;
     height: auto;
-    margin: 1.25rem 0;
+    margin: 1.25rem auto;
     border-radius: var(--radius-lg);
   }
 

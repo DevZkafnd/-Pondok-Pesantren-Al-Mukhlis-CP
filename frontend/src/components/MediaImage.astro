@@ -8,9 +8,14 @@ interface Props {
 }
 
 const { file, className = '', eager = false } = Astro.props;
-const media = getMedia(file);
+const hasFile = typeof file === 'string' && file.trim() !== '';
+const media = getMedia(hasFile ? file : null);
 const remoteUrl = typeof file === 'string' && /^https?:\/\//i.test(file) ? file : null;
 const imageUrl = remoteUrl || media.url;
+// Placeholder hanya untuk foto dari media-manifest.json yang disembunyikan
+// (risiko_izin "tinggi"). Cover/foto CMS yang kosong (null) tidak dirender.
+const isManifestEntry = media.risiko_izin !== 'unknown';
+const showPlaceholder = hasFile && !imageUrl && isManifestEntry;
 const alt = remoteUrl ? 'Foto dokumentasi pesantren' : media.alt;
 const width = media.width ?? 640;
 const height = media.height ?? 480;
@@ -18,7 +23,7 @@ const sizing = `--media-max-width:${width}px;aspect-ratio:${width}/${height};`;
 ---
 
 {
-  imageUrl ? (
+  imageUrl && (
     <img
       class:list={['media-image', className]}
       src={imageUrl}
@@ -29,7 +34,11 @@ const sizing = `--media-max-width:${width}px;aspect-ratio:${width}/${height};`;
       fetchpriority={eager ? 'high' : undefined}
       style={sizing}
     />
-  ) : (
+  )
+}
+
+{
+  showPlaceholder && (
     <div
       class:list={['media-placeholder', className]}
       role="img"

@@ -14,7 +14,7 @@ const summary = article.description || excerpt(article.content, 140);
 
 <a class="card card-link" href={`/berita/${article.slug}`}>
   {
-    cover ? (
+    cover && (
       <img
         class="card-media"
         src={cover}
@@ -23,8 +23,6 @@ const summary = article.description || excerpt(article.content, 140);
         width="640"
         height="400"
       />
-    ) : (
-      <div class="card-media card-media-placeholder" aria-hidden="true">📰</div>
     )
   }
   <div class="card-body">

@@ -20,11 +20,14 @@ const isiText = announcement ? plainText(announcement.isi) : '';
 const promoLine = isiText.split(/(?<=[.!?])\s+/).find((line) => /gratis|whatsapp/i.test(line))
   || announcement?.ringkasan || '';
 const pageUrl = new URL(Astro.url.pathname, Astro.site || Astro.url.origin).href;
+// Cover hanya ditampilkan di detail bila isi tidak punya gambar sama sekali.
+const hasContentImages = announcement ? /<img\b/i.test(announcement.isi) : false;
 ---
 
 <BaseLayout
   title={announcement ? `${announcement.judul} - Pengumuman Al-Mukhlis` : 'Pengumuman tidak ditemukan'}
   description={announcement?.ringkasan || 'Pengumuman Pondok Pesantren Al-Mukhlis.'}
+  image={announcement?.foto ?? undefined}
 >
   <Header />
   <main id="main-content">
@@ -33,7 +36,7 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site || Astro.url.origin).href
         <PageHero title={announcement.judul} description={announcement.ringkasan} image="banner-agenda-berita.webp" eyebrow={`Pengumuman · ${formatDate(announcement.tanggal)}`} />
         <section class="section">
           <div class="container announcement-body">
-            <MediaImage file={announcement.foto} className="announcement-cover" />
+            {!hasContentImages && announcement.foto && <MediaImage file={announcement.foto} className="announcement-cover" />}
             {announcement.contoh && <p class="notice"><strong>Contoh:</strong> informasi ini bukan pengumuman resmi.</p>}
             {announcement.sorotan && (
               <p class="notice">
@@ -70,7 +73,7 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site || Astro.url.origin).href
 </BaseLayout>
 
 <style>
-  .announcement-body { max-width: 54rem; }
+  .announcement-body { max-width: 72ch; margin-inline: auto; }
   .announcement-content { margin: 0 0 1rem; }
   .announcement-cover { margin: 0 auto 1.5rem; }
   .notice { padding: 1rem; border-left: 4px solid var(--color-brand-gold); border-radius: var(--radius-md); background: var(--color-neutral-cream); }

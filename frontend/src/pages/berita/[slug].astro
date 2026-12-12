@@ -13,11 +13,14 @@ const article = Astro.params.slug ? await getArticleBySlugForPage(Astro.params.s
 if (!article) Astro.response.status = 404;
 const related = article ? await getRelatedArticlesForPage(article, 3) : [];
 const pageUrl = new URL(Astro.url.pathname, Astro.site || Astro.url.origin).href;
+// Cover hanya ditampilkan di detail bila isi tidak punya gambar sama sekali.
+const hasContentImages = article ? /<img\b/i.test(article.isi) : false;
 ---
 
 <BaseLayout
   title={article ? `${article.judul} - Agenda & Berita` : 'Artikel tidak ditemukan'}
   description={article?.ringkasan || 'Artikel Pondok Pesantren Al-Mukhlis.'}
+  image={article?.foto ?? undefined}
 >
   <Header />
   <main id="main-content">
@@ -27,7 +30,7 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site || Astro.url.origin).href
         <section class="section">
           <div class="container article-layout">
             <article class="article-body">
-              <MediaImage file={article.foto} className="article-cover" />
+              {!hasContentImages && article.foto && <MediaImage file={article.foto} className="article-cover" />}
               {article.contoh && <p class="notice">Konten ini berlabel <strong>Contoh</strong> dan bukan berita resmi.</p>}
               <div class="prose article-content" set:html={article.isi} />
               {article.penulis && <p class="article-author">Ditulis oleh {article.penulis}</p>}
@@ -64,7 +67,7 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site || Astro.url.origin).href
 <style>
   .article-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
   @media (min-width: 1000px) { .article-layout { grid-template-columns: minmax(0, 2fr) minmax(16rem, 0.8fr); align-items: start; } }
-  .article-body { max-width: 54rem; }
+  .article-body { max-width: 72ch; margin-inline: auto; }
   .article-content { margin: 0 0 1rem; }
   .article-cover { margin: 0 auto 1.5rem; }
   .article-author { color: var(--color-neutral-gray-700); font-size: var(--font-size-readable) !important; }

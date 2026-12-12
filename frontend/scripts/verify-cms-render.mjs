@@ -121,7 +121,9 @@ async function main() {
     console.log('  (tidak ada artikel di CMS)');
   }
   for (const item of articleData) {
-    const expected = countContentImages(item.content) + (item.cover ? 1 : 0);
+    // Halaman DETAIL: cover tidak dihitung; cover hanya dirender bila isi tanpa gambar.
+    const contentImages = countContentImages(item.content);
+    const expected = contentImages > 0 ? contentImages : (item.cover ? 1 : 0);
     await checkPage({
       label: `Artikel "${item.title}" (/berita/${item.slug})`,
       path: `/berita/${item.slug}`,
@@ -139,8 +141,9 @@ async function main() {
   const announcementData = announcements?.data ?? [];
   if (announcementData.length === 0) console.log('  (tidak ada pengumuman di CMS)');
   for (const item of announcementData) {
-    const expected =
-      countContentImages(item.body) + (item.highlightImage ? 1 : 0) + (item.attachments?.length ?? 0);
+    // Halaman DETAIL: cover tidak dihitung; lampiran berupa tautan, bukan <img>.
+    const contentImages = countContentImages(item.body);
+    const expected = contentImages > 0 ? contentImages : (item.highlightImage ? 1 : 0);
     await checkPage({
       label: `Pengumuman "${item.title}" (/pengumuman/${item.slug})`,
       path: `/pengumuman/${item.slug}`,
@@ -154,7 +157,9 @@ async function main() {
   const eventData = events?.data ?? [];
   if (eventData.length === 0) console.log('  (tidak ada agenda di CMS)');
   for (const item of eventData) {
-    const expected = countContentImages(item.description) + (item.cover ? 1 : 0);
+    // Halaman DETAIL: cover tidak dihitung; cover hanya dirender bila isi tanpa gambar.
+    const contentImages = countContentImages(item.description);
+    const expected = contentImages > 0 ? contentImages : (item.cover ? 1 : 0);
     await checkPage({
       label: `Agenda "${item.title}" (/agenda/${item.slug})`,
       path: `/agenda/${item.slug}`,
