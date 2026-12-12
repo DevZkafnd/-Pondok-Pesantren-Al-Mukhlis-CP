@@ -7,12 +7,14 @@
     "predev": "npm run content:check",
     "dev": "astro dev",
     "start": "astro dev",
-    "prebuild": "npm run content:check",
+    "prebuild": "npm run content:check && npm run check:fields",
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "content:check": "node ./scripts/content-check.mjs",
-    "check:links": "node ./scripts/check-links.mjs"
+    "check:fields": "node ./scripts/check-cms-field-coverage.mjs",
+    "check:links": "node ./scripts/check-links.mjs",
+    "verify:cms": "node ./scripts/verify-cms-render.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^9.5.5",

@@ -7,7 +7,7 @@ import MediaImage from '@/components/MediaImage.astro';
 import ShareButtons from '@/components/ShareButtons.astro';
 import { getAnnouncementBySlugForPage } from '@/lib/content';
 import { getMedia } from '@/lib/media';
-import { formatDate } from '@/lib/utils';
+import { formatDate, plainText } from '@/lib/utils';
 
 const announcement = Astro.params.slug ? await getAnnouncementBySlugForPage(Astro.params.slug) : null;
 if (!announcement) Astro.response.status = 404;
@@ -15,11 +15,10 @@ const attachments = announcement?.lampiran.map((item) => ({
   ...item,
   media: { url: item.mediaUrl ?? getMedia(item.file).url },
 })) ?? [];
-const bodyParagraphs = announcement
-  ? announcement.isi.filter((line) =>
-      !announcement.sorotan || (!line.toLowerCase().includes('gratis') && !line.toLowerCase().includes('whatsapp')),
-    )
-  : [];
+// Baris promo diambil untuk catatan, tanpa membuang isi pengumuman.
+const isiText = announcement ? plainText(announcement.isi) : '';
+const promoLine = isiText.split(/(?<=[.!?])\s+/).find((line) => /gratis|whatsapp/i.test(line))
+  || announcement?.ringkasan || '';
 const pageUrl = new URL(Astro.url.pathname, Astro.site || Astro.url.origin).href;
 ---
 
@@ -38,12 +37,12 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site || Astro.url.origin).href
             {announcement.contoh && <p class="notice"><strong>Contoh:</strong> informasi ini bukan pengumuman resmi.</p>}
             {announcement.sorotan && (
               <p class="notice">
-                Informasi promo pada sumber data: {announcement.isi.find((line) => line.includes('gratis')) || announcement.ringkasan}
+                Informasi promo pada sumber data: {promoLine}
                 <br /><strong>Masa berlakunya masih menunggu konfirmasi pengelola.</strong>
                 <br />Untuk pertanyaan, lihat kontak pesantren; nomor WhatsApp juga menunggu konfirmasi resmi.
               </p>
             )}
-            {bodyParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+            <div class="prose announcement-content" set:html={announcement.isi} />
             {attachments.length > 0 && (
               <section class="attachment-panel">
                 <h2>Lampiran</h2>
@@ -72,7 +71,7 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site || Astro.url.origin).href
 
 <style>
   .announcement-body { max-width: 54rem; }
-  .announcement-body > p { line-height: 1.85; font-size: 1.05rem; }
+  .announcement-content { margin: 0 0 1rem; }
   .announcement-cover { margin: 0 auto 1.5rem; }
   .notice { padding: 1rem; border-left: 4px solid var(--color-brand-gold); border-radius: var(--radius-md); background: var(--color-neutral-cream); }
   .attachment-panel { margin: 2rem 0; padding: 1.25rem; border-radius: var(--radius-lg); background: var(--color-neutral-cream); }

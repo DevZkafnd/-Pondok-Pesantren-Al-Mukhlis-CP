@@ -35,7 +35,7 @@ const milestones = profile.sejarah.map((text, index) => ({
           {milestones.map((item) => (
             <li>
               <span>{item.year}</span>
-              <p>{item.text}</p>
+              <div class="prose timeline-text" set:html={item.text} />
             </li>
           ))}
         </ol>
@@ -96,7 +96,7 @@ const milestones = profile.sejarah.map((text, index) => ({
           </div>
         )}
         {leader.profil_singkat
-          ? <p>{leader.profil_singkat}</p>
+          ? <div class="prose" set:html={leader.profil_singkat} />
           : <p class="soft-placeholder">Profil singkat pimpinan akan dilengkapi setelah tersedia.</p>}
         {organization
           ? <pre class="organization-data">{JSON.stringify(organization, null, 2)}</pre>
@@ -112,7 +112,7 @@ const milestones = profile.sejarah.map((text, index) => ({
   .timeline { display: grid; gap: 0; max-width: 52rem; margin: 0 auto; padding: 0; list-style: none; }
   .timeline li { display: grid; grid-template-columns: 5rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--color-neutral-cream-dark); }
   .timeline li span { color: var(--color-brand-primary); font-size: 1.15rem; font-weight: 800; }
-  .timeline li p { margin: 0; }
+  .timeline-text { margin: 0; }
   .two-column, .pillar-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
   @media (min-width: 800px) { .two-column, .pillar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; } }
   @media (min-width: 1120px) { .pillar-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

@@ -3,11 +3,12 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import DomeGalleryLoader from '@/components/react/DomeGalleryLoader';
-import { getSitus } from '@/lib/content';
+import { getSitus, getGaleriAlbums } from '@/lib/content';
 import { getMedia } from '@/lib/media';
 import mediaManifest from '@/data/media-manifest.json';
 
 const site = await getSitus();
+const albums = await getGaleriAlbums();
 const galleryHero = getMedia('banner-agenda-berita.webp');
 const thumbnailFiles = new Set([
   'kuliah-umum.webp',
@@ -72,6 +73,42 @@ const galleryImages = galleryFiles.flatMap((file) => {
           </p>
           <p class="gallery-instruction gallery-instruction-mobile">Ketuk foto untuk memperbesar</p>
         </header>
+
+        {albums.length > 0 && (
+          <div class="gallery-albums">
+            {albums.map((album) => (
+              <section class="gallery-album" aria-labelledby={`album-${album.slug}`}>
+                <header class="gallery-album-head">
+                  <p class="gallery-eyebrow">{album.kategori}</p>
+                  <h3 id={`album-${album.slug}`}>{album.judul}</h3>
+                  {album.keterangan && <p class="gallery-album-desc">{album.keterangan}</p>}
+                </header>
+                {album.foto.length > 0 ? (
+                  <div class="gallery-album-grid">
+                    {album.foto.map((photo, index) => (
+                      <a
+                        class="gallery-card"
+                        href={photo.src}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-gallery-trigger
+                        data-full={photo.src}
+                        data-alt={photo.alt}
+                        data-astro-prefetch="false"
+                        aria-label={`Perbesar foto ${index + 1}: ${photo.alt}`}
+                      >
+                        <img src={photo.src} alt={photo.alt} width="360" height="360" loading="lazy" decoding="async" />
+                        <span>{photo.alt}</span>
+                      </a>
+                    ))}
+                  </div>
+                ) : (
+                  <p class="gallery-album-empty">Belum ada foto pada album ini.</p>
+                )}
+              </section>
+            ))}
+          </div>
+        )}
 
         <div class="dome-frame dome-only" role="region" aria-label="Galeri foto interaktif">
           <DomeGalleryLoader
@@ -328,6 +365,47 @@ const galleryImages = galleryFiles.flatMap((file) => {
     display: none;
   }
 
+  .gallery-albums {
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 4rem);
+    margin-bottom: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .gallery-album-head {
+    margin: 0 0 1.25rem;
+  }
+
+  .gallery-album-head .gallery-eyebrow {
+    color: var(--color-brand-gold);
+  }
+
+  .gallery-album-head h3 {
+    margin: 0;
+    color: var(--color-neutral-white);
+    font-family: var(--font-family-serif);
+    font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+    line-height: 1.2;
+  }
+
+  .gallery-album-desc {
+    margin: 0.6rem 0 0;
+    max-width: 68ch;
+    color: var(--color-neutral-cream);
+    line-height: 1.7;
+  }
+
+  .gallery-album-empty {
+    margin: 0;
+    color: var(--color-neutral-cream);
+  }
+
+  .gallery-album-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: clamp(8.5rem, 31vw, 13rem);
+    gap: clamp(0.65rem, 2vw, 1.1rem);
+  }
+
   .dome-only {
     display: none;
   }
@@ -511,6 +589,11 @@ const galleryImages = galleryFiles.flatMap((file) => {
     }
 
     .gallery-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: clamp(11rem, 18vw, 16rem);
+    }
+
+    .gallery-album-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       grid-auto-rows: clamp(11rem, 18vw, 16rem);
     }

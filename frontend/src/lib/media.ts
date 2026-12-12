@@ -82,6 +82,60 @@ export function getIconUrl(size: 192 | 512 = 192): string {
   return getLogoUrl();
 }
 
+/** Basis URL publik untuk berkas media Strapi (tanpa slash akhir). */
+function publicMediaBase(): string {
+  return (import.meta.env.CMS_PUBLIC_URL || publicR2Url).replace(/\/+$/, '');
+}
+
+/** Host internal/di-larang yang tidak boleh muncul di HTML. */
+const INTERNAL_HOSTS = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|cms|host\.docker\.internal)$/i;
+
+function absolutizeMediaUrl(value: string, base: string): string {
+  const url = value.trim();
+  if (!url) return url;
+  // skema yang tidak perlu diubah
+  if (/^(mailto:|tel:|#|data:image\/)/i.test(url)) return url;
+
+  if (/^(https?:)?\/\//i.test(url)) {
+    try {
+      const parsed = new URL(url, 'https://placeholder.invalid');
+      const host = parsed.hostname.toLowerCase();
+      const isInternal =
+        INTERNAL_HOSTS.test(host) || parsed.port === '1337' || /\.r2\.dev$/i.test(host);
+      if (!isInternal) return parsed.toString();
+      return new URL(parsed.pathname + parsed.search, `${base}/`).toString();
+    } catch {
+      return url;
+    }
+  }
+
+  if (url.startsWith('/')) return new URL(url, `${base}/`).toString();
+  return url;
+}
+
+/**
+ * Ubah URL media di dalam HTML konten agar selalu absolut & publik.
+ * - `/uploads/...` (relatif) -> `<CMS_PUBLIC_URL>/uploads/...`
+ * - `http://cms:1337/...`, `http://localhost:1337/...`, `*.r2.dev/...`
+ *   -> host publik (`CMS_PUBLIC_URL` atau `PUBLIC_R2_URL`).
+ *
+ * Catatan: gambar di dalam isi konten TIDAK terkena kebijakan
+ * `risiko_izin === 'tinggi'` (kebijakan itu hanya untuk media manifest).
+ */
+export function rewriteContentMediaUrls(html?: string | null): string {
+  if (!html) return '';
+  const base = publicMediaBase();
+  return String(html).replace(
+    /(\s(?:src|href|poster|data-src)\s*=\s*)("([^"]*)"|'([^']*)')/gi,
+    (_full, prefix: string, _quoted: string, dq: string | undefined, sq: string | undefined) => {
+      const value = dq ?? sq ?? '';
+      const rewritten = absolutizeMediaUrl(value, base);
+      const quote = dq !== undefined ? '"' : "'";
+      return `${prefix}${quote}${rewritten}${quote}`;
+    },
+  );
+}
+
 export function getStrapiMediaUrl(media: StrapiMediaReference | string | null | undefined): string | null {
   if (!media) return null;
 

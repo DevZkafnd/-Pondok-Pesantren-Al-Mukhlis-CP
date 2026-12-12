@@ -114,8 +114,15 @@ async function notifyFrontendRevalidate(strapi: Core.Strapi, uid: string, action
   }
 }
 
+/**
+ * Model non-`api::` yang juga harus memicu invalidasi cache — mis. perubahan
+ * file di Media Library (`plugin::upload.file`), karena URL media bisa ikut
+ * berubah walau tidak ada entri konten yang disunting.
+ */
+const REVALIDATE_EXTRA_MODELS = new Set<string>([UPLOAD_MODEL]);
+
 function scheduleRevalidate(strapi: Core.Strapi, uid: string, action: string) {
-  if (!uid.startsWith('api::')) return;
+  if (!uid.startsWith('api::') && !REVALIDATE_EXTRA_MODELS.has(uid)) return;
   // Lifecycle berjalan di dalam transaksi; beri jeda singkat agar transaksi
   // commit dulu, baru frontend membaca data terbaru.
   setTimeout(() => {
@@ -173,6 +180,21 @@ export default {
       models: [UPLOAD_MODEL],
       async beforeDelete(event) {
         await cleanupUploadedMedia(strapi, (event.params?.where ?? {}) as Record<string, any>);
+      },
+    });
+
+    // Perubahan Media Library (ganti/unggah/hapus file) juga mengosongkan
+    // cache frontend, supaya URL media baru langsung dipakai tanpa TTL.
+    strapi.db.lifecycles.subscribe({
+      models: [UPLOAD_MODEL],
+      async afterCreate() {
+        scheduleRevalidate(strapi, UPLOAD_MODEL, 'create');
+      },
+      async afterUpdate() {
+        scheduleRevalidate(strapi, UPLOAD_MODEL, 'update');
+      },
+      async afterDelete() {
+        scheduleRevalidate(strapi, UPLOAD_MODEL, 'delete');
       },
     });
 

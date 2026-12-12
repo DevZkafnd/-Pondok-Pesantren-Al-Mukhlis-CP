@@ -1,5 +1,5 @@
 import seed from '../../../docs/content-source/konten-seed.json';
-import { getStrapiMediaUrl } from '@/lib/media';
+import { getStrapiMediaUrl, rewriteContentMediaUrls } from '@/lib/media';
 import {
   getAnnualActivities,
   getAnnouncements,
@@ -11,6 +11,7 @@ import {
   getEventBySlugResult,
   getExtracurriculars,
   getFacilities,
+  getGalleries,
   getMissions,
   getNewStudentInfo,
   getProfile as getStrapiProfile,
@@ -24,7 +25,7 @@ import {
   type EventItem,
   type Subject as StrapiSubject,
 } from '@/lib/strapi';
-import { plainText } from '@/lib/utils';
+import { escapeHtml, htmlBlocks, plainText, richTextToHtml } from '@/lib/utils';
 
 export type ContentSeed = typeof seed;
 type Widen<T> = T extends string
@@ -48,14 +49,83 @@ export type AgendaSeed = ContentSeed['agenda'][number];
 export type AnnouncementSeed = ContentSeed['pengumuman'][number];
 export type ArticleSeed = ContentSeed['artikel'][number];
 export type Subject = Widen<ContentSeed['program']['pelajaran'][number]['mapel'][number]>;
-export type Extracurricular = Widen<ContentSeed['program']['ekstrakurikuler'][number]>;
+
+/**
+ * Bentuk data program yang dipakai halaman. Baik jalur CMS maupun jalur seed
+ * menghasilkan tipe yang SAMA ini (lihat docs/panduan-alur-data.md).
+ */
+export interface ProgramDailyItem {
+  jam: string;
+  kegiatan: string;
+}
+
+export interface ProgramActivityItem {
+  nama: string;
+  keterangan: string | null; // HTML
+  foto: string | null;
+}
+
+export interface ProgramSubjectItem {
+  nama: string;
+  tujuan: string | null;
+  materi: string | null; // HTML
+}
+
+export interface ProgramSubjectGroup {
+  kelompok: string;
+  mapel: ProgramSubjectItem[];
+}
+
+export interface ProgramExtracurricularItem {
+  nama: string;
+  foto: string[];
+  foto_dugaan?: boolean;
+}
+
+export interface Program {
+  gambaran: string;
+  harian: ProgramDailyItem[];
+  harian_foto: string[];
+  bulanan: ProgramActivityItem[];
+  tahunan: ProgramActivityItem[];
+  pelajaran: ProgramSubjectGroup[];
+  pelajaran_foto: string[];
+  ekstrakurikuler: ProgramExtracurricularItem[];
+  ekstrakurikuler_catatan: string | null;
+  dokumentasi_kegiatan: string[];
+  unggulan: string[];
+}
+
+export interface ExtracurricularDetail {
+  nama: string;
+  slug: string;
+  jadwal: string | null;      // HTML
+  keterangan: string | null;  // HTML
+  foto: string[];
+  foto_dugaan: boolean;
+  contoh: boolean;
+}
+
+export interface GalleryAlbumPhoto {
+  src: string;
+  alt: string;
+}
+
+export interface GalleryAlbum {
+  judul: string;
+  slug: string;
+  kategori: string;
+  keterangan: string | null;
+  cover: string | null;
+  foto: GalleryAlbumPhoto[];
+}
 
 export interface ArticlePageItem {
   judul: string;
   slug: string;
   kategori: string;
   ringkasan: string;
-  isi: string[];
+  isi: string; // HTML (markdown Strapi sudah dirender; gambar dipertahankan)
   tanggal: string;
   penulis: string | null;
   foto: string | null;
@@ -66,7 +136,7 @@ export interface AnnouncementPageItem {
   judul: string;
   slug: string;
   ringkasan: string;
-  isi: string[];
+  isi: string; // HTML
   tanggal: string;
   sorotan: boolean;
   contoh: boolean;
@@ -78,9 +148,10 @@ export interface EventPageItem {
   judul: string;
   slug: string;
   tanggal: string;
+  tanggal_selesai: string | null;
   waktu: string | null;
   tempat: string | null;
-  deskripsi: string | null;
+  deskripsi: string | null; // HTML
   foto: string | null;
   contoh: boolean;
 }
@@ -101,14 +172,45 @@ function dateFromRelativeDay(offset: number): string {
   return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
 }
 
-function paragraphsFromRichText(value?: string | null): string[] {
+/**
+ * HTML isi konten dari CMS: markdown -> HTML aman, lalu URL media diubah
+ * menjadi absolut/publik. Gambar `![](url)` TIDAK dibuang.
+ */
+function richTextHtml(value?: string | null): string {
+  if (!value) return '';
+  const html = rewriteContentMediaUrls(richTextToHtml(value));
+  const sourceImages =
+    (String(value).match(/!\[[^\]]*\]\([^)]*\)/g) || []).length +
+    (String(value).match(/<img\b/gi) || []).length;
+  const renderedImages = (html.match(/<img\b/gi) || []).length;
+  if (sourceImages > renderedImages) {
+    console.warn(
+      `[content] ${sourceImages - renderedImages} gambar pada rich text tidak ter-render ` +
+        `(sumber ${sourceImages}, hasil ${renderedImages}).`,
+    );
+  }
+  return html;
+}
+
+/** Blok HTML dari rich text, untuk tampilan per paragraf (mis. timeline sejarah). */
+function richTextHtmlBlocks(value?: string | null): string[] {
+  return htmlBlocks(richTextHtml(value));
+}
+
+/** Paragraf teks polos untuk field bertipe text (bukan markdown). Tidak mengubah isi. */
+function plainParagraphs(value?: string | null): string[] {
   if (!value) return [];
-  return value
+  return String(value)
     .replace(/<\/p>\s*<p[^>]*>/gi, '\n\n')
     .replace(/<br\s*\/?>/gi, '\n')
     .split(/\n+/)
-    .map((paragraph) => plainText(paragraph))
+    .map((line) => line.trim())
     .filter(Boolean);
+}
+
+/** Ubah array paragraf seed menjadi HTML, agar bentuknya sama dengan jalur CMS. */
+function seedParagraphsHtml(paragraphs: string[]): string {
+  return paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('');
 }
 
 function mediaFileName(value: string): string {
@@ -132,7 +234,7 @@ function mapArticle(item: Article): ArticlePageItem {
     slug: item.slug,
     kategori: item.category?.name || item.tags?.split(',').map((tag) => tag.trim()).find(Boolean) || 'Berita',
     ringkasan: item.description || '',
-    isi: paragraphsFromRichText(item.content),
+    isi: richTextHtml(item.content),
     tanggal: item.publishedAt || dateAtBuild.toISOString().slice(0, 10),
     penulis: author?.trim() || 'Redaksi Pesantren',
     foto: getStrapiMediaUrl(item.cover),
@@ -145,7 +247,7 @@ function mapAnnouncement(item: Announcement): AnnouncementPageItem {
     judul: item.title,
     slug: item.slug,
     ringkasan: item.excerpt || '',
-    isi: paragraphsFromRichText(item.body),
+    isi: richTextHtml(item.body),
     tanggal: item.date || dateAtBuild.toISOString().slice(0, 10),
     sorotan: Boolean(item.isHighlight),
     contoh: false,
@@ -163,11 +265,70 @@ function mapEvent(item: EventItem): EventPageItem {
     judul: item.title,
     slug: item.slug,
     tanggal: item.startDate || dateAtBuild.toISOString().slice(0, 10),
+    tanggal_selesai: item.endDate || null,
     waktu: item.time || null,
     tempat: item.location || null,
-    deskripsi: item.description || null,
+    deskripsi: item.description ? richTextHtml(item.description) : null,
     foto: getStrapiMediaUrl(item.cover),
     contoh: false,
+  };
+}
+
+/* --- Pemetaan jalur seed ke bentuk halaman yang sama (fallback) --- */
+
+interface SeedArticleRow {
+  judul: string; slug: string; kategori: string; ringkasan: string; isi: string[];
+  tanggal: string; penulis?: string | null; foto?: string | null; contoh?: boolean;
+}
+interface SeedAnnouncementRow {
+  judul: string; slug: string; ringkasan: string; isi: string[]; tanggal: string;
+  sorotan?: boolean; contoh?: boolean; foto?: string | null;
+  lampiran?: Array<{ nama: string; file: string }>;
+}
+interface SeedAgendaRow {
+  judul: string; slug: string; tanggal: string; waktu?: string | null; tempat?: string | null;
+  deskripsi?: string | null; foto?: string | null; contoh?: boolean;
+}
+
+function mapSeedArticle(item: SeedArticleRow): ArticlePageItem {
+  return {
+    judul: item.judul,
+    slug: item.slug,
+    kategori: item.kategori,
+    ringkasan: item.ringkasan,
+    isi: seedParagraphsHtml(item.isi),
+    tanggal: item.tanggal,
+    penulis: item.penulis ?? null,
+    foto: item.foto ?? null,
+    contoh: Boolean(item.contoh),
+  };
+}
+
+function mapSeedAnnouncement(item: SeedAnnouncementRow): AnnouncementPageItem {
+  return {
+    judul: item.judul,
+    slug: item.slug,
+    ringkasan: item.ringkasan,
+    isi: seedParagraphsHtml(item.isi),
+    tanggal: item.tanggal,
+    sorotan: Boolean(item.sorotan),
+    contoh: Boolean(item.contoh),
+    foto: item.foto ?? null,
+    lampiran: (item.lampiran || []).map((file) => ({ nama: file.nama, file: file.file, mediaUrl: null })),
+  };
+}
+
+function mapSeedEvent(item: SeedAgendaRow): EventPageItem {
+  return {
+    judul: item.judul,
+    slug: item.slug,
+    tanggal: item.tanggal,
+    tanggal_selesai: null,
+    waktu: item.waktu ?? null,
+    tempat: item.tempat ?? null,
+    deskripsi: item.deskripsi ? seedParagraphsHtml([item.deskripsi]) : null,
+    foto: item.foto ?? null,
+    contoh: Boolean(item.contoh),
   };
 }
 
@@ -196,22 +357,27 @@ export async function getProfil(): Promise<Profile> {
   const [profile, missions] = await Promise.all([getStrapiProfile(), getMissions()]);
   if (!profile && missions.length === 0) warnSeedFallback('profile and missions', 'tidak tersedia');
 
-  const history = paragraphsFromRichText(profile?.history);
+  const history = richTextHtmlBlocks(profile?.history);
   const missionValues = missions.map((mission) => mission.text.trim()).filter(Boolean);
-  const profileValues = paragraphsFromRichText(profile?.values);
+  const profileValues = richTextHtmlBlocks(profile?.values);
+  const visionHtml = profile?.vision ? richTextHtml(profile.vision) : '';
+  const seedHistory = seed.profil.sejarah.map((paragraph) => seedParagraphsHtml([paragraph]));
   return {
     ...seed.profil,
     sambutan: profile?.greeting || seed.profil.sambutan,
-    sejarah: history.length > 0 ? history : seed.profil.sejarah,
-    sejarah_ringkas: history[0] || seed.profil.sejarah_ringkas,
-    visi: profile?.vision || seed.profil.visi,
+    sejarah: history.length > 0 ? history : seedHistory,
+    sejarah_ringkas: history.length > 0 ? plainText(history[0]) : seed.profil.sejarah_ringkas,
+    visi: visionHtml ? plainText(visionHtml) : seed.profil.visi,
     misi_poin: missionValues.length > 0 ? missionValues : seed.profil.misi_poin,
     nilai_utama: profileValues.length > 0
       ? profileValues.map((value, index) => ({
           judul: seed.profil.nilai_utama[index]?.judul || `Nilai ${index + 1}`,
           keterangan: value,
         }))
-      : seed.profil.nilai_utama,
+      : seed.profil.nilai_utama.map((value) => ({
+          ...value,
+          keterangan: seedParagraphsHtml([value.keterangan]),
+        })),
   };
 }
 
@@ -222,17 +388,16 @@ export async function getFasilitas(): Promise<Widen<ContentSeed['fasilitas']>> {
     return seed.fasilitas;
   }
 
-  const cmsGroups = facilities
-    .filter((facility) => facility.name?.trim())
-    .map((facility) => {
-      const photo = getStrapiMediaUrl(facility.photo);
-      return {
-        slug: slugify(facility.name),
-        nama: facility.name,
-        item: facility.description ? paragraphsFromRichText(facility.description) : [facility.name],
-        foto: photo ? [photo] : [],
-      };
-    });
+  const cmsGroups = facilities.map((facility) => {
+    const name = facility.name?.trim() || 'Fasilitas';
+    const photo = getStrapiMediaUrl(facility.photo);
+    return {
+      slug: slugify(name),
+      nama: name,
+      item: facility.description ? plainParagraphs(facility.description) : [name],
+      foto: photo ? [photo] : [],
+    };
+  });
   const cmsPhotoFiles = new Set(cmsGroups.flatMap((group) => group.foto.map(mediaFileName)));
   const seedPhotoGroups = seed.fasilitas.kelompok
     .map((group) => ({
@@ -259,7 +424,7 @@ export async function getPimpinan(): Promise<Widen<ContentSeed['pimpinan']>> {
     nama: leader.name || seed.pimpinan.nama,
     jabatan: leader.role || seed.pimpinan.jabatan,
     foto: getStrapiMediaUrl(leader.photo) || seed.pimpinan.foto,
-    profil_singkat: leader.bio || seed.pimpinan.profil_singkat,
+    profil_singkat: leader.bio ? richTextHtml(leader.bio) : seed.pimpinan.profil_singkat,
   };
 }
 
@@ -277,7 +442,7 @@ export async function getPengajar(): Promise<Widen<ContentSeed['pengajar']>> {
       slug: slugify(teacher.name),
       peran: teacher.role || 'Pengajar',
       foto: getStrapiMediaUrl(teacher.photo) || '',
-      profil_singkat: teacher.bio || '',
+      profil_singkat: teacher.bio ? richTextHtml(teacher.bio) : '',
     })),
   };
 }
@@ -286,7 +451,7 @@ export function getStrukturOrganisasi(): Widen<ContentSeed['struktur_organisasi'
   return seed.struktur_organisasi;
 }
 
-export async function getProgram(): Promise<Widen<ContentSeed['program']>> {
+export async function getProgram(): Promise<Program> {
   const [schedule, annualActivities, subjects, extracurriculars] = await Promise.all([
     getDailySchedule(),
     getAnnualActivities(),
@@ -309,7 +474,7 @@ export async function getProgram(): Promise<Widen<ContentSeed['program']>> {
     ['umum', 'Pelajaran Umum'],
     ['bahasa', 'Pelajaran Bahasa'],
     ['tahfidz', 'Pelajaran Tahfidz'],
-  ].flatMap(([key, label]) => {
+  ].flatMap(([key, label]): ProgramSubjectGroup[] => {
     const records = groupedSubjects.get(key) ?? [];
     return records.length > 0
       ? [{
@@ -317,15 +482,16 @@ export async function getProgram(): Promise<Widen<ContentSeed['program']>> {
           mapel: records.map((subject) => ({
             nama: subject.name,
             tujuan: subject.goal || null,
-            materi: subject.material || null,
+            materi: subject.material ? richTextHtml(subject.material) : null,
           })),
         }]
       : [];
   });
 
-  const mapAnnualActivity = (activity: AnnualActivity) => ({
+  const mapAnnualActivity = (activity: AnnualActivity): ProgramActivityItem => ({
     nama: activity.name,
-    keterangan: activity.description || null,
+    keterangan: activity.description ? richTextHtml(activity.description) : null,
+    foto: getStrapiMediaUrl(activity.photo),
   });
   const monthlyActivities = annualActivities
     .filter((activity) => activity.period === 'bulanan')
@@ -333,7 +499,7 @@ export async function getProgram(): Promise<Widen<ContentSeed['program']>> {
   const yearlyActivities = annualActivities
     .filter((activity) => activity.period === 'tahunan')
     .map(mapAnnualActivity);
-  const mapExtracurricular = (activity: StrapiExtracurricular) => ({
+  const mapExtracurricular = (activity: StrapiExtracurricular): ProgramExtracurricularItem => ({
     nama: activity.name,
     foto: [activity.photo, ...(activity.gallery || [])]
       .map((photo) => getStrapiMediaUrl(photo))
@@ -341,15 +507,48 @@ export async function getProgram(): Promise<Widen<ContentSeed['program']>> {
     foto_dugaan: false,
   });
 
+  const seedProgram = seed.program;
   return {
-    ...seed.program,
-    harian: schedule.length > 0 ? schedule.map(mapDailySchedule) : seed.program.harian,
-    bulanan: monthlyActivities.length > 0 ? monthlyActivities : seed.program.bulanan,
-    tahunan: yearlyActivities.length > 0 ? yearlyActivities : seed.program.tahunan,
-    pelajaran: subjectGroups.length > 0 ? subjectGroups : seed.program.pelajaran,
+    gambaran: seedProgram.gambaran,
+    harian: schedule.length > 0
+      ? schedule.map(mapDailySchedule)
+      : seedProgram.harian.map((item) => ({ jam: item.jam, kegiatan: item.kegiatan })),
+    harian_foto: seedProgram.harian_foto,
+    bulanan: monthlyActivities.length > 0
+      ? monthlyActivities
+      : seedProgram.bulanan.map((item) => ({
+          nama: item.nama,
+          keterangan: item.keterangan ? seedParagraphsHtml([item.keterangan]) : null,
+          foto: null,
+        })),
+    tahunan: yearlyActivities.length > 0
+      ? yearlyActivities
+      : seedProgram.tahunan.map((item) => ({
+          nama: item.nama,
+          keterangan: item.keterangan ? seedParagraphsHtml([item.keterangan]) : null,
+          foto: null,
+        })),
+    pelajaran: subjectGroups.length > 0
+      ? subjectGroups
+      : seedProgram.pelajaran.map((group) => ({
+          kelompok: group.kelompok,
+          mapel: group.mapel.map((subject) => ({
+            nama: subject.nama,
+            tujuan: subject.tujuan ?? null,
+            materi: subject.materi ? seedParagraphsHtml([subject.materi]) : null,
+          })),
+        })),
+    pelajaran_foto: seedProgram.pelajaran_foto,
     ekstrakurikuler: extracurriculars.length > 0
       ? extracurriculars.map(mapExtracurricular)
-      : seed.program.ekstrakurikuler,
+      : seedProgram.ekstrakurikuler.map((item) => ({
+          nama: item.nama,
+          foto: item.foto,
+          foto_dugaan: 'foto_dugaan' in item ? Boolean(item.foto_dugaan) : false,
+        })),
+    ekstrakurikuler_catatan: seedProgram.ekstrakurikuler_catatan ?? null,
+    dokumentasi_kegiatan: seedProgram.dokumentasi_kegiatan,
+    unggulan: seedProgram.unggulan,
   };
 }
 
@@ -404,7 +603,7 @@ export async function getArticlesForPage(limit = 12, page = 1): Promise<ArticleP
   const articles = await getArticles(limit, page);
   if (!articles?.length) {
     warnSeedFallback('articles', 'kosong atau tidak dapat dijangkau');
-    return getArtikel();
+    return getArtikel().map(mapSeedArticle);
   }
   return articles.map(mapArticle);
 }
@@ -413,7 +612,8 @@ export async function getArticleBySlugForPage(slug: string): Promise<ArticlePage
   const result = await getArticleBySlugResult(slug);
   if (!result.success || !result.data) {
     warnSeedFallback('article detail', 'tidak ditemukan atau tidak dapat dijangkau');
-    return getArtikelBySlug(slug);
+    const seedArticle = getArtikelBySlug(slug);
+    return seedArticle ? mapSeedArticle(seedArticle) : null;
   }
   return mapArticle(result.data);
 }
@@ -423,7 +623,7 @@ export async function getRelatedArticlesForPage(article: ArticlePageItem, limit 
   if (!articles?.length) {
     warnSeedFallback('related articles', 'kosong atau tidak dapat dijangkau');
     const seedArticle = seed.artikel.find((item) => item.slug === article.slug);
-    return seedArticle ? getArtikelTerkait(seedArticle, limit) : [];
+    return seedArticle ? getArtikelTerkait(seedArticle, limit).map(mapSeedArticle) : [];
   }
   const mapped = articles.map(mapArticle).filter((item) => item.slug !== article.slug);
   const sameCategory = mapped.filter((item) => item.kategori === article.kategori);
@@ -434,7 +634,7 @@ export async function getAnnouncementsForPage(limit = 20, page = 1): Promise<Ann
   const announcements = await getAnnouncements(limit, page);
   if (!announcements?.length) {
     warnSeedFallback('announcements', 'kosong atau tidak dapat dijangkau');
-    return getPengumuman();
+    return getPengumuman().map(mapSeedAnnouncement);
   }
   return announcements.map(mapAnnouncement);
 }
@@ -443,7 +643,8 @@ export async function getAnnouncementBySlugForPage(slug: string): Promise<Announ
   const result = await getAnnouncementBySlugResult(slug);
   if (!result.success || !result.data) {
     warnSeedFallback('announcement detail', 'tidak ditemukan atau tidak dapat dijangkau');
-    return getPengumumanBySlug(slug);
+    const seedAnnouncement = getPengumumanBySlug(slug);
+    return seedAnnouncement ? mapSeedAnnouncement(seedAnnouncement) : null;
   }
   return mapAnnouncement(result.data);
 }
@@ -452,7 +653,7 @@ export async function getEventsForPage(limit = 100): Promise<EventPageItem[]> {
   const events = await getEvents(limit);
   if (!events?.length) {
     warnSeedFallback('events', 'kosong atau tidak dapat dijangkau');
-    return getAgenda().map((event) => ({ ...event, deskripsi: event.deskripsi || null, foto: event.foto || null }));
+    return getAgenda().map(mapSeedEvent);
   }
   return events.map(mapEvent);
 }
@@ -462,7 +663,7 @@ export async function getEventBySlugForPage(slug: string): Promise<EventPageItem
   if (!result.success || !result.data) {
     warnSeedFallback('event detail', 'tidak ditemukan atau tidak dapat dijangkau');
     const seedEvent = getAgendaBySlug(slug);
-    return seedEvent ? { ...seedEvent, deskripsi: seedEvent.deskripsi || null, foto: seedEvent.foto || null } : null;
+    return seedEvent ? mapSeedEvent(seedEvent) : null;
   }
   return mapEvent(result.data);
 }
@@ -521,9 +722,34 @@ export async function getPengajarBySlug(slug: string): Promise<Teacher | null> {
   return teachers.daftar.find((teacher) => teacher.slug === slug) ?? null;
 }
 
-export async function getEkstrakurikulerBySlug(slug: string): Promise<Extracurricular | null> {
-  const program = await getProgram();
-  return program.ekstrakurikuler.find((item) => slugify(item.nama) === slug) ?? null;
+export async function getEkstrakurikulerBySlug(slug: string): Promise<ExtracurricularDetail | null> {
+  const activities = await getExtracurriculars();
+  const match = activities.find((activity) => slugify(activity.name) === slug);
+  if (match) {
+    const foto = [match.photo, ...(match.gallery || [])]
+      .map((photo) => getStrapiMediaUrl(photo))
+      .filter((url): url is string => Boolean(url));
+    return {
+      nama: match.name,
+      slug: slugify(match.name),
+      jadwal: match.schedule ? richTextHtml(match.schedule) : null,
+      keterangan: match.description ? richTextHtml(match.description) : null,
+      foto,
+      foto_dugaan: false,
+      contoh: false,
+    };
+  }
+  const seedItem = seed.program.ekstrakurikuler.find((item) => slugify(item.nama) === slug);
+  if (!seedItem) return null;
+  return {
+    nama: seedItem.nama,
+    slug: slugify(seedItem.nama),
+    jadwal: null,
+    keterangan: null,
+    foto: seedItem.foto,
+    foto_dugaan: 'foto_dugaan' in seedItem ? Boolean(seedItem.foto_dugaan) : false,
+    contoh: false,
+  };
 }
 
 export async function getMataPelajaranBySlug(slug: string): Promise<{ group: string; subject: Subject } | null> {
@@ -534,4 +760,32 @@ export async function getMataPelajaranBySlug(slug: string): Promise<{ group: str
     }
   }
   return null;
+}
+
+/**
+ * Album galeri dari CMS (koleksi "Galeri Foto"). Setiap album berisi cover dan
+ * daftar foto; URL media sudah absolut/publik dan foto berisiko tinggi
+ * disembunyikan oleh getStrapiMediaUrl.
+ */
+export async function getGaleriAlbums(): Promise<GalleryAlbum[]> {
+  const galleries = await getGalleries();
+  return galleries
+    .map((gallery) => {
+      const foto = (gallery.photos || [])
+        .map((photo) => {
+          const src = getStrapiMediaUrl(photo.photo);
+          if (!src) return null;
+          return { src, alt: photo.altText?.trim() || photo.caption?.trim() || gallery.title };
+        })
+        .filter((photo): photo is GalleryAlbumPhoto => Boolean(photo));
+      return {
+        judul: gallery.title,
+        slug: gallery.slug,
+        kategori: gallery.category,
+        keterangan: gallery.description?.trim() || null,
+        cover: getStrapiMediaUrl(gallery.cover) ?? foto[0]?.src ?? null,
+        foto,
+      };
+    })
+    .filter((album) => album.foto.length > 0 || album.cover);
 }

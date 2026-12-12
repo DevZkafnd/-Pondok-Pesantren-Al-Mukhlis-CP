@@ -42,13 +42,23 @@ const [site, program] = await Promise.all([getSitus(), getProgram()]);
           <section class="activity-panel">
             <h3>Kegiatan Bulanan</h3>
             <ul>{program.bulanan.map((item) => (
-              <li><strong>{item.nama}</strong><span>{item.keterangan || 'Keterangan akan segera dilengkapi.'}</span></li>
+              <li>
+                <strong>{item.nama}</strong>
+                {item.keterangan
+                  ? <div class="prose activity-text" set:html={item.keterangan} />
+                  : <span>Keterangan akan segera dilengkapi.</span>}
+              </li>
             ))}</ul>
           </section>
           <section class="activity-panel">
             <h3>Kegiatan Tahunan</h3>
             <ul>{program.tahunan.map((item) => (
-              <li><strong>{item.nama}</strong><span>{item.keterangan || 'Keterangan akan segera dilengkapi.'}</span></li>
+              <li>
+                <strong>{item.nama}</strong>
+                {item.keterangan
+                  ? <div class="prose activity-text" set:html={item.keterangan} />
+                  : <span>Keterangan akan segera dilengkapi.</span>}
+              </li>
             ))}</ul>
           </section>
         </div>
@@ -78,4 +88,5 @@ const [site, program] = await Promise.all([getSitus(), getProgram()]);
   .activity-panel li { display: grid; gap: 0.2rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--color-neutral-cream-dark); }
   .activity-panel li:last-child { padding-bottom: 0; border: 0; }
   .activity-panel li span { color: var(--color-neutral-gray-700); font-size: 0.88rem; }
+  .activity-text { color: var(--color-neutral-gray-700); font-size: 0.88rem; }
 </style>

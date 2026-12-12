@@ -48,7 +48,7 @@ const facilityCards = facilityGroups.flatMap((group) => {
           {profile.sejarah.map((paragraph, index) => (
             <article class="history-card">
               <span class="history-number">0{index + 1}</span>
-              <p>{paragraph}</p>
+              <div class="prose history-text" set:html={paragraph} />
             </article>
           ))}
         </div>
@@ -122,6 +122,7 @@ const facilityCards = facilityGroups.flatMap((group) => {
   @media (min-width: 1024px) { .pillar-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .history-card, .pillar-card { padding: 1.35rem; border: 1px solid rgb(46 125 50 / 0.12); border-radius: var(--radius-xl); background: white; box-shadow: var(--shadow-sm); }
   .history-card p, .pillar-card p { margin: 0.7rem 0 0; line-height: 1.75; }
+  .history-text { margin-top: 0.7rem; line-height: 1.75; }
   .history-number { color: var(--color-brand-gold-dark); font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; }
   .pillar-card h3 { margin: 0; color: var(--color-brand-primary-dark); }
   .pillar-card ul { display: grid; gap: 0.45rem; margin: 1rem 0 0; padding-left: 1.2rem; }

@@ -21,9 +21,15 @@ if (!subjectRecord) Astro.response.status = 404;
       <div class="container detail-grid">
         {subjectRecord ? (
           <div class="detail-copy">
-            <p><strong>Kelompok:</strong> {subjectRecord.group}</p>
-            <p><strong>Tujuan:</strong> {subjectRecord.subject.tujuan || 'Tujuan pelajaran akan segera dilengkapi.'}</p>
-            <p><strong>Materi:</strong> {subjectRecord.subject.materi || 'Materi pelajaran akan segera dilengkapi.'}</p>
+            <p class="detail-group"><strong>Kelompok:</strong> {subjectRecord.group}</p>
+            <div class="prose">
+              <h2>Tujuan</h2>
+              <p>{subjectRecord.subject.tujuan || 'Tujuan pelajaran akan segera dilengkapi.'}</p>
+              <h2>Materi</h2>
+              {subjectRecord.subject.materi
+                ? <Fragment set:html={subjectRecord.subject.materi} />
+                : <p>Materi pelajaran akan segera dilengkapi.</p>}
+            </div>
           </div>
         ) : <p class="soft-placeholder">Mata pelajaran tidak ditemukan.</p>}
         <a class="btn btn-outline" href="/program/pelajaran">Kembali ke daftar pelajaran</a>
@@ -37,5 +43,5 @@ if (!subjectRecord) Astro.response.status = 404;
 <style>
   .detail-grid { display: grid; justify-items: start; gap: 1.25rem; }
   .detail-copy { width: 100%; padding: 1.25rem; border-radius: var(--radius-xl); background: var(--color-neutral-cream); }
-  .detail-copy p { margin: 0.45rem 0; }
+  .detail-group { margin: 0 0 0.5rem; }
 </style>

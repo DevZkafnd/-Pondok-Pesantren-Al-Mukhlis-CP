@@ -3,21 +3,37 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import PageHero from '@/components/PageHero.astro';
+import MediaImage from '@/components/MediaImage.astro';
 import { getPengajarBySlug } from '@/lib/content';
+import { plainText } from '@/lib/utils';
 
 const teacher = Astro.params.slug ? await getPengajarBySlug(Astro.params.slug) : null;
 if (!teacher) Astro.response.status = 404;
+const description = teacher?.profil_singkat
+  ? plainText(teacher.profil_singkat)
+  : `Profil ${teacher?.nama ?? 'pengajar'} Pondok Pesantren Al-Mukhlis.`;
 ---
 
-<BaseLayout title={teacher ? 'Profil Pengajar - Al-Mukhlis' : 'Profil tidak ditemukan'}>
+<BaseLayout title={teacher ? `${teacher.nama} - Pengajar` : 'Profil tidak ditemukan'} description={description}>
   <Header />
   <main id="main-content">
-    <PageHero title="Profil Pengajar" description="Informasi profil pengajar Pondok Pesantren Al-Mukhlis." image="banner-profil.webp" />
+    <PageHero title={teacher?.nama || 'Profil Pengajar'} description={teacher?.peran || 'Informasi profil pengajar Pondok Pesantren Al-Mukhlis.'} image="banner-profil.webp" />
     <section class="section">
-      <div class="container profile-placeholder">
-        {teacher
-          ? <p class="soft-placeholder">Nama, peran, foto, dan profil pengajar belum dipublikasikan karena masih menunggu persetujuan yang bersangkutan.</p>
-          : <p class="soft-placeholder">Profil pengajar yang dicari tidak tersedia.</p>}
+      <div class="container teacher-layout">
+        {teacher ? (
+          <>
+            <div class="teacher-photo">
+              <MediaImage file={teacher.foto || null} />
+            </div>
+            <div class="teacher-copy">
+              <p class="teacher-role">{teacher.peran || 'Pengajar'}</p>
+              <h2 class="teacher-name">{teacher.nama}</h2>
+              {teacher.profil_singkat
+                ? <div class="prose" set:html={teacher.profil_singkat} />
+                : <p class="soft-placeholder">Profil pengajar ini akan segera dilengkapi.</p>}
+            </div>
+          </>
+        ) : <p class="soft-placeholder">Profil pengajar yang dicari tidak tersedia.</p>}
         <a class="btn btn-outline" href="/profil">Kembali ke profil pesantren</a>
       </div>
     </section>
@@ -26,5 +42,13 @@ if (!teacher) Astro.response.status = 404;
 </BaseLayout>
 
 <style>
-  .profile-placeholder { display: grid; justify-items: start; gap: 1rem; }
+  .teacher-layout { display: grid; justify-items: start; gap: 1.5rem; }
+  .teacher-photo { width: min(100%, 260px); }
+  .teacher-copy { display: grid; gap: 0.5rem; width: 100%; }
+  .teacher-role { margin: 0; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-brand-gold-dark); }
+  .teacher-name { margin: 0; }
+
+  @media (min-width: 768px) {
+    .teacher-layout { grid-template-columns: minmax(0, 260px) minmax(0, 1fr); align-items: start; }
+  }
 </style>

@@ -20,8 +20,16 @@ if (!activity) Astro.response.status = 404;
           <>
             <div class="info-panel">
               {activity.foto_dugaan && <span class="badge badge-gold">Penempatan foto masih dugaan</span>}
-              <p><strong>Jadwal:</strong> Jadwal kegiatan akan segera dilengkapi.</p>
-              <p><strong>Keterangan:</strong> Keterangan kegiatan akan segera dilengkapi.</p>
+              <div class="prose">
+                <h2>Jadwal</h2>
+                {activity.jadwal
+                  ? <Fragment set:html={activity.jadwal} />
+                  : <p>Jadwal kegiatan akan segera dilengkapi.</p>}
+                <h2>Keterangan</h2>
+                {activity.keterangan
+                  ? <Fragment set:html={activity.keterangan} />
+                  : <p>Keterangan kegiatan akan segera dilengkapi.</p>}
+              </div>
             </div>
             <PhotoGallery files={activity.foto} />
           </>
@@ -36,5 +44,4 @@ if (!activity) Astro.response.status = 404;
 <style>
   .detail-layout { display: grid; justify-items: start; gap: 1.25rem; }
   .info-panel { display: grid; gap: 0.6rem; width: 100%; padding: 1.25rem; border-radius: var(--radius-xl); background: var(--color-neutral-cream); }
-  .info-panel p { margin: 0; }
 </style>
